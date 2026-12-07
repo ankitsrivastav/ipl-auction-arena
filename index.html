@@ -94,7 +94,7 @@ input[type=text]{width:100%;min-height:44px;border-radius:10px;border:1px solid 
 .feed{max-height:300px;overflow:auto;font-size:13.5px}
 .feed p{margin:0;padding:7px 2px;border-bottom:1px solid var(--line);color:var(--muted)}
 .feed p b{color:var(--ink)}
-.squad-list{font-size:13.5px}
+.squad-list{font-size:13.5px;max-height:460px;overflow:auto}
 .squad-list .srow{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}
 .squad-list .srow:last-child{border-bottom:0}
 .tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--chip);white-space:nowrap}
@@ -201,12 +201,14 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
         <ul class="rules">
           <li><b>Bid against 9 AI owners</b>, each with its own style — star-chasers, value hunters and purse-hoarders.</li>
           <li>The <b>timer resets on every bid</b>, just like the real auction. Pass, fast-forward a lot, or simulate 10 lots when you want pace.</li>
-          <li><b>Squad rules:</b> build to at least 15 players, max 18, max 8 overseas. You must keep enough purse to fill your squad.</li>
+          <li><b>Mini Auction 2027:</b> real retained squads (184 players, trades already applied), real remaining purses and open slots — 66 slots in all, 25 of them overseas. Lots come from the official 282-player list in set order, and a franchise stops buying once its slots (or overseas slots) are filled.</li>
+          <li><b>Mega squad rules:</b> build to at least 15 players, max 18, max 8 overseas. You must keep enough purse to fill your squad.</li>
           <li><b>Mega mode RTM:</b> every franchise holds 2 Right-to-Match cards. When your former player is sold to someone else, you can match the price and take him back.</li>
-          <li>After the lots, an <b>accelerated round</b> fills every squad to 15 at base price.</li>
+          <li>After the lots, an <b>accelerated round</b> fills any squad below the minimum (18 in Mini, 15 in Mega) at base price.</li>
           <li>Finish by naming your <b>Playing XI</b> (max 4 overseas, at least 1 wicket-keeper, 5 bowling options) for a squad grade and a shareable result card.</li>
         </ul>
-        <p style="color:var(--muted);font-size:13.5px;margin:14px 0 0">Player pool, ratings and base prices are a fan-made game set inspired by current IPL squads — not the official auction list.</p>
+        <p style="color:var(--muted);font-size:13.5px;margin:14px 0 0">Real IPL 2027 data — official 282-player auction list, retentions &amp; trades as of 7 Dec 2026. Auction: 16 Dec, Goa.</p>
+        <p style="color:var(--muted);font-size:13.5px;margin:10px 0 0">Mega mode uses a fan-made all-star pool. Player ratings are for gameplay only.</p>
         <p style="color:var(--muted);font-size:13.5px;margin:10px 0 0"><b style="color:var(--ink)">Playing with friends?</b> Create an online room below — private with a room code, or public for anyone to join. AI bots fill every franchise nobody picks, and spectators can watch live.</p>
       </div>
     </div>
@@ -415,11 +417,33 @@ var RAW=[
 "Sarfaraz Khan|BAT|IND|82|CSK","Prithvi Shaw|BAT|IND|81|DC","Mayank Agarwal|BAT|IND|81|RCB","Manish Pandey|BAT|IND|80|KKR","Karun Nair|BAT|IND|82|DC","Abhinav Manohar|BAT|IND|81|SRH","Anuj Rawat|WK|IND|80|GT","KS Bharat|WK|IND|79|KKR","Vishnu Vinod|WK|IND|79|PBKS","Kumar Kushagra|WK|IND|79|GT","Robin Minz|WK|IND|78|MI","Harvik Desai|WK|IND|78|SRH","Shardul Thakur|AR|IND|82|LSG","Shivam Mavi|AR|IND|81|SRH","Vijay Shankar|AR|IND|80|CSK","Deepak Hooda|AR|IND|80|CSK","Lalit Yadav|AR|IND|79|RCB","Anukul Roy|AR|IND|79|KKR","Swapnil Singh|AR|IND|79|RCB","Piyush Chawla|BOWL|IND|80|MI","Rahul Chahar|BOWL|IND|82|SRH","Mayank Markande|BOWL|IND|80|KKR","Harpreet Brar|AR|IND|81|PBKS","Manav Suthar|AR|IND|80|GT","R Sai Kishore|BOWL|IND|82|GT","Shreyas Gopal|AR|IND|80|CSK","Akash Madhwal|BOWL|IND|82|RR","Yash Thakur|BOWL|IND|81|PBKS","Kartik Tyagi|BOWL|IND|81|KKR","Umran Malik|BOWL|IND|82|KKR","Simarjeet Singh|BOWL|IND|80|SRH","Kuldeep Sen|BOWL|IND|80|PBKS","Akash Deep|BOWL|IND|84|LSG","Kartik Sharma|WK|IND|80|CSK","Prashant Veer|AR|IND|80|CSK"
 ];
 var RETAINED={CSK:["Ruturaj Gaikwad","Ravindra Jadeja","Matheesha Pathirana","Shivam Dube"],MI:["Jasprit Bumrah","Suryakumar Yadav","Hardik Pandya","Tilak Varma"],RCB:["Virat Kohli","Rajat Patidar","Josh Hazlewood","Phil Salt"],KKR:["Sunil Narine","Rinku Singh","Varun Chakravarthy","Harshit Rana"],SRH:["Abhishek Sharma","Heinrich Klaasen","Pat Cummins","Travis Head"],RR:["Yashasvi Jaiswal","Sanju Samson","Riyan Parag","Jofra Archer"],DC:["KL Rahul","Axar Patel","Kuldeep Yadav","Tristan Stubbs"],PBKS:["Shreyas Iyer","Arshdeep Singh","Yuzvendra Chahal","Prabhsimran Singh"],LSG:["Rishabh Pant","Nicholas Pooran","Mitchell Marsh","Ravi Bishnoi"],GT:["Shubman Gill","Jos Buttler","Rashid Khan","Sai Sudharsan"]};
+/* Real IPL 2027 mini-auction data (official 282-player list in set order; retained squads
+   with trades applied, purses and open slots as of 7 Dec 2026). Ratings are gameplay-only.
+   MINI_TEAMS retained entries: [name, role, overseas 0/1, rating, traded-in 0/1].
+   MINI_POOL entries: [set, name, country, role, 2026 team, status, base price in lakh, rating]. */
+var MINI_TEAMS={CSK:{purse:28.05,slots:6,osSlots:2,retained:[["Sanju Samson", "WK", 0, 89, 0], ["Ruturaj Gaikwad", "BAT", 0, 88, 0], ["Ayush Mhatre", "BAT", 0, 82, 0], ["Dewald Brevis", "BAT", 1, 85, 0], ["Urvil Patel", "WK", 0, 81, 0], ["Kartik Sharma", "WK", 0, 80, 0], ["Sarfaraz Khan", "BAT", 0, 82, 0], ["Anshul Kamboj", "AR", 0, 82, 0], ["Gurjapneet Singh", "BOWL", 0, 79, 0], ["Mukesh Choudhary", "BOWL", 0, 80, 0], ["Noor Ahmad", "BOWL", 1, 86, 0], ["Rahul Chahar", "BOWL", 0, 82, 0], ["Jamie Overton", "AR", 1, 83, 0], ["Ramakrishna Ghosh", "AR", 0, 78, 0], ["Shivam Dube", "AR", 0, 85, 0], ["Shreyas Gopal", "AR", 0, 80, 0], ["Akeal Hosein", "BOWL", 1, 83, 0], ["Liam Livingstone", "AR", 1, 85, 1], ["Jack Edwards", "AR", 1, 82, 1]]},MI:{purse:30.25,slots:9,osSlots:2,retained:[["Rohit Sharma", "BAT", 0, 89, 0], ["Suryakumar Yadav", "BAT", 0, 92, 0], ["Tilak Varma", "BAT", 0, 87, 0], ["Naman Dhir", "AR", 0, 82, 0], ["Ryan Rickelton", "WK", 1, 85, 0], ["Sherfane Rutherford", "BAT", 1, 83, 0], ["Quinton de Kock", "WK", 1, 86, 0], ["Corbin Bosch", "AR", 1, 83, 0], ["Will Jacks", "AR", 1, 86, 0], ["Mitchell Santner", "AR", 1, 86, 0], ["Shardul Thakur", "AR", 0, 82, 0], ["Raj Angad Bawa", "AR", 0, 79, 0], ["Ashwani Kumar", "BOWL", 0, 81, 0], ["Raghu Sharma", "BOWL", 0, 78, 0], ["Jasprit Bumrah", "BOWL", 0, 96, 0], ["Arshdeep Singh", "BOWL", 0, 89, 1]]},RCB:{purse:14.15,slots:5,osSlots:1,retained:[["Virat Kohli", "BAT", 0, 94, 0], ["Rajat Patidar", "BAT", 0, 87, 0], ["Devdutt Padikkal", "BAT", 0, 83, 0], ["Jitesh Sharma", "WK", 0, 84, 0], ["Phil Salt", "WK", 1, 89, 0], ["Tim David", "BAT", 1, 86, 0], ["Jordan Cox", "WK", 1, 83, 0], ["Krunal Pandya", "AR", 0, 85, 0], ["Venkatesh Iyer", "AR", 0, 85, 0], ["Romario Shepherd", "AR", 1, 84, 0], ["Bhuvneshwar Kumar", "BOWL", 0, 87, 0], ["Josh Hazlewood", "BOWL", 1, 90, 0], ["Nuwan Thushara", "BOWL", 1, 83, 0], ["Rasikh Dar", "BOWL", 0, 80, 0], ["Suyash Sharma", "BOWL", 0, 82, 0], ["Yash Dayal", "BOWL", 0, 83, 0], ["Jacob Duffy", "BOWL", 1, 84, 0], ["Vicky Ostwal", "AR", 0, 78, 0], ["Abhinandan Singh", "BOWL", 0, 78, 0], ["Kanishk Chouhan", "AR", 0, 78, 0]]},KKR:{purse:41.65,slots:8,osSlots:3,retained:[["Angkrish Raghuvanshi", "BAT", 0, 82, 0], ["Manish Pandey", "BAT", 0, 80, 0], ["Rinku Singh", "BAT", 0, 86, 0], ["Rovman Powell", "BAT", 1, 84, 0], ["Finn Allen", "WK", 1, 85, 0], ["Tim Seifert", "WK", 1, 84, 0], ["Harshit Rana", "BOWL", 0, 85, 0], ["Vaibhav Arora", "BOWL", 0, 82, 0], ["Varun Chakaravarthy", "BOWL", 0, 89, 0], ["Kartik Tyagi", "BOWL", 0, 81, 0], ["Prashant Solanki", "BOWL", 0, 79, 0], ["Anukul Roy", "AR", 0, 79, 0], ["Ramandeep Singh", "AR", 0, 82, 0], ["Sunil Narine", "AR", 1, 91, 0], ["Cameron Green", "AR", 1, 89, 0], ["Sarthak Ranjan", "BAT", 0, 78, 0], ["Saurabh Dubey", "BOWL", 0, 78, 0]]},SRH:{purse:40.15,slots:7,osSlots:3,retained:[["Abhishek Sharma", "BAT", 0, 90, 0], ["Aniket Verma", "BAT", 0, 81, 0], ["Heinrich Klaasen", "WK", 1, 92, 0], ["Ishan Kishan", "WK", 0, 87, 0], ["Smaran Ravichandran", "BAT", 0, 79, 0], ["Salil Arora", "WK", 0, 79, 0], ["Brydon Carse", "BOWL", 1, 83, 0], ["Eshan Malinga", "BOWL", 1, 82, 0], ["Pat Cummins", "BOWL", 1, 90, 0], ["Sakib Hussain", "BOWL", 0, 78, 0], ["Praful Hinge", "BOWL", 0, 78, 0], ["Harsh Dubey", "AR", 0, 80, 0], ["Nitish Kumar Reddy", "AR", 0, 86, 0], ["Shivang Kumar", "AR", 0, 78, 0], ["Krains Fuletra", "AR", 0, 78, 0], ["Khaleel Ahmed", "BOWL", 0, 84, 1], ["Nathan Ellis", "BOWL", 1, 84, 1], ["T Natarajan", "BOWL", 0, 85, 1]]},RR:{purse:27.05,slots:6,osSlots:3,retained:[["Yashasvi Jaiswal", "BAT", 0, 91, 0], ["Dhruv Jurel", "WK", 0, 84, 0], ["Lhuan-dre Pretorius", "WK", 1, 82, 0], ["Shubham Dubey", "BAT", 0, 79, 0], ["Vaibhav Sooryavanshi", "BAT", 0, 85, 0], ["Aman Rao Perala", "BAT", 0, 78, 0], ["Jofra Archer", "BOWL", 1, 89, 0], ["Nandre Burger", "BOWL", 1, 83, 0], ["Sandeep Sharma", "BOWL", 0, 83, 0], ["Ravi Bishnoi", "BOWL", 0, 85, 0], ["Sushant Mishra", "BOWL", 0, 78, 0], ["Yash Raj Punja", "BOWL", 0, 78, 0], ["Brijesh Sharma", "BOWL", 0, 78, 0], ["Donovan Ferreira", "WK", 1, 83, 0], ["Dasun Shanaka", "AR", 1, 82, 0], ["Ravindra Jadeja", "AR", 0, 90, 0], ["Riyan Parag", "AR", 0, 87, 0], ["Mohammed Shami", "BOWL", 0, 86, 1], ["Manimaran Siddharth", "BOWL", 0, 79, 1]]},DC:{purse:39.50,slots:9,osSlots:4,retained:[["KL Rahul", "WK", 0, 90, 0], ["Ashutosh Sharma", "BAT", 0, 84, 0], ["Sameer Rizvi", "BAT", 0, 82, 0], ["Tristan Stubbs", "WK", 1, 87, 0], ["David Miller", "BAT", 1, 86, 0], ["Prithvi Shaw", "BAT", 0, 81, 0], ["Mukesh Kumar", "BOWL", 0, 84, 0], ["Tripurana Vijay", "BOWL", 0, 78, 0], ["Auqib Nabi", "AR", 0, 80, 0], ["Axar Patel", "AR", 0, 89, 0], ["Madhav Tiwari", "AR", 0, 78, 0], ["Vipraj Nigam", "AR", 0, 81, 0], ["Kyle Jamieson", "BOWL", 1, 84, 0], ["Lungi Ngidi", "BOWL", 1, 84, 0], ["Rishabh Pant", "WK", 0, 91, 1], ["Zeeshan Ansari", "BOWL", 0, 81, 1]]},PBKS:{purse:17.60,slots:6,osSlots:2,retained:[["Shreyas Iyer", "BAT", 0, 90, 0], ["Prabhsimran Singh", "WK", 0, 85, 0], ["Priyansh Arya", "BAT", 0, 84, 0], ["Shashank Singh", "AR", 0, 85, 0], ["Harnoor Singh Pannu", "BAT", 0, 79, 0], ["Vishnu Vinod", "WK", 0, 79, 0], ["Musheer Khan", "AR", 0, 80, 0], ["Harpreet Brar", "AR", 0, 81, 0], ["Marco Jansen", "AR", 1, 87, 0], ["Marcus Stoinis", "AR", 1, 87, 0], ["Azmatullah Omarzai", "AR", 1, 84, 0], ["Xavier Bartlett", "BOWL", 1, 83, 0], ["Ben Dwarshuis", "BOWL", 1, 83, 0], ["Cooper Connolly", "AR", 1, 82, 0], ["Vyshak Vijaykumar", "BOWL", 0, 81, 0], ["Yash Thakur", "BOWL", 0, 81, 0], ["Yuzvendra Chahal", "BOWL", 0, 88, 0], ["Hardik Pandya", "AR", 0, 90, 1], ["Gurnoor Brar", "BOWL", 0, 80, 1]]},LSG:{purse:47.45,slots:7,osSlots:3,retained:[["Nicholas Pooran", "WK", 1, 91, 0], ["Josh Inglis", "WK", 1, 86, 0], ["Aiden Markram", "BAT", 1, 87, 0], ["Mitchell Marsh", "AR", 1, 88, 0], ["Ayush Badoni", "AR", 0, 83, 0], ["Abdul Samad", "BAT", 0, 82, 0], ["Mukul Choudhary", "WK", 0, 79, 0], ["Akshat Raghuwanshi", "BAT", 0, 78, 0], ["Arshin Kulkarni", "AR", 0, 79, 0], ["Shahbaz Ahmed", "AR", 0, 81, 0], ["Akash Singh", "BOWL", 0, 80, 0], ["Arjun Tendulkar", "AR", 0, 79, 0], ["Digvesh Rathi", "BOWL", 0, 83, 0], ["Mayank Yadav", "BOWL", 0, 85, 0], ["Mohsin Khan", "BOWL", 0, 82, 0], ["Prince Yadav", "BOWL", 0, 79, 0], ["Kuldeep Yadav", "BOWL", 0, 89, 1], ["Sam Curran", "AR", 1, 86, 1]]},GT:{purse:9.75,slots:3,osSlots:2,retained:[["Shubman Gill", "BAT", 0, 92, 0], ["Sai Sudharsan", "BAT", 0, 89, 0], ["Jos Buttler", "WK", 1, 92, 0], ["Kumar Kushagra", "WK", 0, 79, 0], ["Anuj Rawat", "WK", 0, 80, 0], ["Tom Banton", "WK", 1, 83, 0], ["Kagiso Rabada", "BOWL", 1, 89, 0], ["Mohammed Siraj", "BOWL", 0, 87, 0], ["Arshad Khan", "AR", 0, 80, 0], ["Prasidh Krishna", "BOWL", 0, 86, 0], ["R Sai Kishore", "BOWL", 0, 82, 0], ["Rashid Khan", "BOWL", 1, 92, 0], ["Ashok Sharma", "BOWL", 0, 78, 0], ["Glenn Phillips", "WK", 1, 86, 0], ["Jayant Yadav", "AR", 0, 80, 0], ["Manav Suthar", "AR", 0, 80, 0], ["Nishant Sindhu", "AR", 0, 80, 0], ["Rahul Tewatia", "AR", 0, 83, 0], ["Washington Sundar", "AR", 0, 85, 0], ["Jason Holder", "AR", 1, 85, 0], ["Harshal Patel", "BOWL", 0, 84, 1], ["Suryansh Shedge", "AR", 0, 79, 1]]}};
+var MINI_POOL=[["BA1", "Bevon Jacobs", "New Zealand", "BAT", "", "Capped", 200, 83], ["BA1", "Daryl Mitchell", "New Zealand", "BAT", "", "Capped", 200, 85], ["BA1", "Jake Fraser-McGurk", "Australia", "BAT", "", "Capped", 200, 85], ["BA1", "Karun Nair", "India", "BAT", "DC", "Capped", 75, 82], ["BA1", "Pathum Nissanka", "Sri Lanka", "BAT", "DC", "Capped", 75, 84], ["BA1", "Shimron Hetmyer", "West Indies", "BAT", "RR", "Capped", 200, 85], ["BA1", "Sineth Jayawardena", "Sri Lanka", "BAT", "", "Capped", 75, 82], ["AL1", "Ben Stokes", "England", "AR", "", "Capped", 200, 89], ["AL1", "Deepak Hooda", "India", "AR", "", "Capped", 75, 80], ["AL1", "Dian Forrester", "South Africa", "AR", "CSK", "Capped", 75, 82], ["AL1", "Duan Jansen", "South Africa", "AR", "", "Capped", 100, 82], ["AL1", "Nathan Smith", "New Zealand", "AR", "", "Capped", 100, 83], ["AL1", "Rachin Ravindra", "New Zealand", "AR", "KKR", "Capped", 200, 87], ["AL1", "Shamar Springer", "West Indies", "AR", "", "Capped", 75, 82], ["AL1", "Wanindu Hasaranga", "Sri Lanka", "AR", "LSG", "Capped", 200, 87], ["WK1", "Connor Esterhuizen", "South Africa", "WK", "GT", "Capped", 75, 82], ["WK1", "Kusal Mendis", "Sri Lanka", "WK", "", "Capped", 100, 84], ["WK1", "Rahul Tripathi", "India", "WK", "KKR", "Capped", 75, 82], ["WK1", "Shai Hope", "West Indies", "WK", "", "Capped", 200, 86], ["FA1", "Akash Deep", "India", "BOWL", "KKR", "Capped", 100, 84], ["FA1", "Anrich Nortje", "South Africa", "BOWL", "LSG", "Capped", 200, 86], ["FA1", "Avesh Khan", "India", "BOWL", "LSG", "Capped", 200, 84], ["FA1", "Deepak Chahar", "India", "BOWL", "MI", "Capped", 200, 84], ["FA1", "Jaydev Unadkat", "India", "BOWL", "SRH", "Capped", 100, 82], ["FA1", "Matheesha Pathirana", "Sri Lanka", "BOWL", "KKR", "Capped", 200, 87], ["FA1", "Trent Boult", "New Zealand", "BOWL", "MI", "Capped", 200, 89], ["FA1", "Tushar Deshpande", "India", "BOWL", "RR", "Capped", 100, 82], ["SP1", "Allah Mohammad Ghazanfar", "Afghanistan", "BOWL", "MI", "Capped", 150, 82], ["SP1", "Arab Gul", "Afghanistan", "BOWL", "", "Capped", 75, 80], ["SP1", "Maheesh Theekshana", "Sri Lanka", "BOWL", "", "Capped", 100, 84], ["SP1", "Mujeeb Ur Rahman", "Afghanistan", "BOWL", "", "Capped", 200, 84], ["UBA1", "Himmat Singh", "India", "BAT", "LSG", "Uncapped", 30, 78], ["UBA1", "Mahipal Lomror", "India", "BAT", "MI", "Uncapped", 40, 79], ["UBA1", "Nitish Rana", "India", "BAT", "DC", "Uncapped", 50, 84], ["UBA1", "Pukhraj Mann", "India", "BAT", "", "Uncapped", 30, 78], ["UBA1", "Sahil Parakh", "India", "BAT", "DC", "Uncapped", 30, 78], ["UBA1", "Shahrukh Khan", "India", "BAT", "GT", "Uncapped", 30, 83], ["UBA1", "Uday Saharan", "India", "BAT", "", "Uncapped", 30, 78], ["UBA1", "Yash Dhull", "India", "BAT", "", "Uncapped", 30, 78], ["UAL1", "Khilan Patel", "India", "AR", "", "Uncapped", 30, 78], ["UAL1", "Krish Bhagat", "India", "AR", "MI", "Uncapped", 30, 78], ["UAL1", "M Hemanth Reddy", "India", "AR", "", "Uncapped", 30, 78], ["UAL1", "Manvanth Kumar", "India", "AR", "", "Uncapped", 30, 78], ["UAL1", "Nehal Wadhera", "India", "AR", "PBKS", "Uncapped", 30, 83], ["UAL1", "Prashant Veer", "India", "AR", "CSK", "Uncapped", 30, 80], ["UAL1", "Sukhdeep Singh Bajwa", "India", "AR", "", "Uncapped", 30, 78], ["UAL1", "Vikalp Tiwari", "India", "AR", "", "Uncapped", 30, 78], ["UWK1", "Abishek Porel", "India", "WK", "DC", "Uncapped", 40, 82], ["UWK1", "Bipin Saurabh", "India", "WK", "", "Uncapped", 30, 78], ["UWK1", "Mohammed Azharuddeen", "India", "WK", "", "Uncapped", 30, 78], ["UWK1", "Ravi Singh", "India", "WK", "RR", "Uncapped", 30, 78], ["UWK1", "SDNV Prasad", "India", "WK", "", "Uncapped", 30, 78], ["UWK1", "Siddharth Joon", "India", "WK", "", "Uncapped", 30, 78], ["UWK1", "Tejasvi Dahiya", "India", "WK", "KKR", "Uncapped", 30, 78], ["UWK1", "Yash Dalal", "India", "WK", "", "Uncapped", 30, 78], ["UFA1", "Abhilash Shetty", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA1", "Mohammed Izhar", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA1", "Money Grewal", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA1", "Naman Tiwari", "India", "BOWL", "LSG", "Uncapped", 30, 78], ["UFA1", "Onkar Tarmale", "India", "BOWL", "SRH", "Uncapped", 30, 78], ["UFA1", "Pratyush Kumar", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA1", "Raj Limbani", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA1", "Satyanarayana Raju", "India", "BOWL", "", "Uncapped", 30, 78], ["USP1", "Badal Rawat", "India", "BOWL", "", "Uncapped", 30, 78], ["USP1", "Bailapudi Yeswanth", "India", "BOWL", "", "Uncapped", 30, 78], ["USP1", "Gurdeep Singh Sodhi", "India", "BOWL", "", "Uncapped", 30, 78], ["USP1", "Kartik Chadha", "India", "BOWL", "", "Uncapped", 30, 78], ["USP1", "Kumar Kartikeya", "India", "BOWL", "", "Uncapped", 30, 78], ["USP1", "Mayank Markande", "India", "BOWL", "MI", "Uncapped", 30, 80], ["USP1", "Satvik Deswal", "India", "BOWL", "RCB", "Uncapped", 30, 78], ["USP1", "Shivam Shukla", "India", "BOWL", "", "Uncapped", 30, 78], ["AL2", "Dan Lawrence", "England", "AR", "", "Capped", 200, 85], ["AL2", "James Coles", "England", "AR", "", "Capped", 75, 82], ["AL2", "Keemo Paul", "West Indies", "AR", "", "Capped", 150, 84], ["AL2", "Michael Bracewell", "New Zealand", "AR", "", "Capped", 200, 84], ["AL2", "Nikhil Chaudhary", "Australia", "AR", "", "Capped", 100, 83], ["AL2", "Tom Curran", "England", "AR", "", "Capped", 200, 84], ["AL2", "Wiaan Mulder", "South Africa", "AR", "", "Capped", 200, 85], ["AL2", "Will Sutherland", "Australia", "AR", "", "Capped", 75, 83], ["FA2", "Kuldeep Sen", "India", "BOWL", "RR", "Capped", 75, 80], ["FA2", "Mahli Beardman", "Australia", "BOWL", "", "Capped", 200, 84], ["FA2", "Riley Meredith", "Australia", "BOWL", "", "Capped", 150, 84], ["FA2", "Shamar Joseph", "West Indies", "BOWL", "", "Capped", 75, 84], ["FA2", "Shivam Mavi", "India", "BOWL", "SRH", "Capped", 75, 81], ["FA2", "Sonny Baker", "England", "BOWL", "", "Capped", 200, 84], ["FA2", "Spencer Johnson", "Australia", "BOWL", "CSK", "Capped", 200, 85], ["FA2", "Umran Malik", "India", "BOWL", "KKR", "Capped", 75, 82], ["UBA2", "Aaryavir Sehwag", "India", "BAT", "", "Uncapped", 30, 78], ["UBA2", "Abhinav Manohar", "India", "BAT", "", "Uncapped", 30, 81], ["UBA2", "Ashwin Hebbar", "India", "BAT", "", "Uncapped", 30, 78], ["UBA2", "Atharva Taide", "India", "BAT", "", "Uncapped", 30, 78], ["UBA2", "Balasubramaniam Sachin", "India", "BAT", "", "Uncapped", 30, 78], ["UBA2", "Kodimela Himateja", "India", "BAT", "", "Uncapped", 30, 78], ["UBA2", "Shikhar Mohan", "India", "BAT", "", "Uncapped", 30, 78], ["UBA2", "Vihaan Malhotra", "India", "BAT", "RCB", "Uncapped", 30, 78], ["UAL2", "Emanjot Singh Chahal", "India", "AR", "RR", "Uncapped", 30, 78], ["UAL2", "Karan Lal", "India", "AR", "", "Uncapped", 30, 78], ["UAL2", "Mangesh Yadav", "India", "AR", "RCB", "Uncapped", 30, 78], ["UAL2", "Md Kounain Quraishi", "India", "AR", "", "Uncapped", 30, 78], ["UAL2", "Nachiket Bhute", "India", "AR", "", "Uncapped", 30, 78], ["UAL2", "Samant Jakhar", "India", "AR", "", "Uncapped", 30, 78], ["UAL2", "Sanvir Singh", "India", "AR", "", "Uncapped", 30, 78], ["UAL2", "Yudhvir Singh", "India", "AR", "RR", "Uncapped", 30, 78], ["UWK2", "Andries Gous", "USA", "WK", "", "Associate", 50, 82], ["UWK2", "Aryan Juyal", "India", "WK", "", "Uncapped", 30, 78], ["UWK2", "Harvansh Pangalia", "India", "WK", "", "Uncapped", 30, 78], ["UWK2", "Harvik Desai", "India", "WK", "", "Uncapped", 30, 78], ["UWK2", "Kunal Chandela", "India", "WK", "", "Uncapped", 30, 78], ["UWK2", "Kunal Singh Rathore", "India", "WK", "", "Uncapped", 30, 78], ["UWK2", "Robin Minz", "India", "WK", "MI", "Uncapped", 30, 78], ["UWK2", "Ruchit Ahir", "India", "WK", "MI", "Uncapped", 30, 78], ["UFA2", "Chetan Sakariya", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA2", "Harsh Raj", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA2", "Ishant Sharma", "India", "BOWL", "GT", "Uncapped", 50, 81], ["UFA2", "M Nidheesh", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA2", "Rishabh Rajput", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA2", "Safvan Patel", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA2", "Simarjeet Singh", "India", "BOWL", "", "Uncapped", 30, 80], ["UFA2", "Vivek Shelar", "India", "BOWL", "", "Uncapped", 30, 78], ["USP2", "Amit Kumar", "India", "BOWL", "SRH", "Uncapped", 30, 78], ["USP2", "Jhathavedh Subramanyan", "India", "BOWL", "", "Uncapped", 30, 78], ["USP2", "Karthik B Nair", "India", "BOWL", "", "Uncapped", 30, 78], ["USP2", "Mohit Rathee", "India", "BOWL", "", "Uncapped", 30, 78], ["USP2", "Rahul Bhutra", "India", "BOWL", "", "Uncapped", 30, 78], ["USP2", "Rohan Bhutra", "India", "BOWL", "", "Uncapped", 30, 78], ["USP2", "Vignesh Puthur", "India", "BOWL", "RR", "Uncapped", 30, 78], ["USP2", "Vishal Nishad", "India", "BOWL", "PBKS", "Uncapped", 30, 78], ["AL3", "Daniel Sams", "Australia", "AR", "", "Capped", 150, 84], ["AL3", "David Wiese", "South Africa", "AR", "", "Capped", 150, 83], ["AL3", "Matthew Forde", "West Indies", "AR", "", "Capped", 125, 83], ["AL3", "Mohammad Nabi", "Afghanistan", "AR", "", "Capped", 100, 84], ["AL3", "Nqobani Mokoena", "South Africa", "AR", "", "Capped", 75, 82], ["AL3", "Roston Chase", "West Indies", "AR", "", "Capped", 75, 84], ["FA3", "Adam Milne", "New Zealand", "BOWL", "RR", "Capped", 200, 85], ["FA3", "Blessing Muzarabani", "Zimbabwe", "BOWL", "KKR", "Capped", 75, 83], ["FA3", "Dilshan Madushanka", "Sri Lanka", "BOWL", "SRH", "Capped", 75, 84], ["FA3", "Fazalhaq Farooqi", "Afghanistan", "BOWL", "", "Capped", 200, 84], ["FA3", "Gerald Coetzee", "South Africa", "BOWL", "SRH", "Capped", 200, 85], ["FA3", "Ottneil Baartman", "South Africa", "BOWL", "", "Capped", 100, 83], ["FA3", "Umesh Yadav", "India", "BOWL", "", "Capped", 100, 82], ["FA3", "Will O'Rourke", "New Zealand", "BOWL", "", "Capped", 200, 85], ["UBA3", "Ajay Mandal", "India", "BAT", "DC", "Uncapped", 30, 78], ["UBA3", "Aman Mokhade", "India", "BAT", "", "Uncapped", 30, 78], ["UBA3", "Ankit Kumar", "India", "BAT", "", "Uncapped", 30, 78], ["UBA3", "Anmolpreet Singh", "India", "BAT", "", "Uncapped", 30, 78], ["UBA3", "Jay Jain", "India", "BAT", "", "Uncapped", 30, 78], ["UBA3", "Manan Vohra", "India", "BAT", "", "Uncapped", 30, 78], ["UBA3", "Paul Walter", "England", "BAT", "", "Uncapped", 50, 82], ["UBA3", "Rahul Kumar", "India", "BAT", "", "Uncapped", 30, 78], ["UAL3", "Arjun Rajput", "India", "AR", "", "Uncapped", 30, 78], ["UAL3", "Ayush Vartak", "India", "AR", "", "Uncapped", 30, 78], ["UAL3", "Deepesh Devendran", "India", "AR", "", "Uncapped", 30, 78], ["UAL3", "Kartik Yadav", "India", "AR", "", "Uncapped", 30, 78], ["UAL3", "Mohit Ulva", "India", "AR", "", "Uncapped", 30, 78], ["UAL3", "R S Ambrish", "India", "AR", "", "Uncapped", 30, 78], ["UAL3", "Tripuresh Singh", "India", "AR", "", "Uncapped", 30, 78], ["UAL3", "Varun Bisht", "India", "AR", "", "Uncapped", 30, 78], ["UWK3", "Abhishek Pathak", "India", "WK", "", "Uncapped", 30, 78], ["UWK3", "Aditya Raval", "India", "WK", "", "Uncapped", 30, 78], ["UWK3", "Ashish Siwach", "India", "WK", "", "Uncapped", 30, 78], ["UWK3", "Athish SR", "India", "WK", "", "Uncapped", 30, 78], ["UWK3", "Dinesh Bana", "India", "WK", "", "Uncapped", 30, 78], ["UWK3", "Hardik Tamore", "India", "WK", "", "Uncapped", 30, 78], ["UWK3", "Rituraj Sharma", "India", "WK", "", "Uncapped", 30, 78], ["UWK3", "Tushar Raheja", "India", "WK", "", "Uncapped", 30, 78], ["UFA3", "Jakeem Pollard", "West Indies", "BOWL", "", "Uncapped", 40, 79], ["UFA3", "KM Asif", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA3", "Kuldip Yadav", "India", "BOWL", "CSK", "Uncapped", 30, 78], ["UFA3", "Navpreet Singh", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA3", "Pranav Ragavendra", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA3", "Sahil Bhaskar", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA3", "Sayan Ghosh", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA3", "Tom Balkin", "Australia", "BOWL", "", "Uncapped", 30, 78], ["USP3", "Aniket Rahal", "India", "BOWL", "", "Uncapped", 30, 78], ["USP3", "Jassinder Singh", "India", "BOWL", "", "Uncapped", 30, 78], ["USP3", "Jikku Bright", "India", "BOWL", "", "Uncapped", 30, 78], ["USP3", "Jishan Adil", "India", "BOWL", "", "Uncapped", 30, 78], ["USP3", "Khairullah Nikmal", "Afghanistan", "BOWL", "", "Uncapped", 30, 78], ["USP3", "Mayur Patel", "India", "BOWL", "", "Uncapped", 30, 78], ["USP3", "Ramesh Kumar", "India", "BOWL", "", "Uncapped", 30, 78], ["USP3", "Tejpreet Singh", "India", "BOWL", "", "Uncapped", 30, 78], ["AL4", "Chris Green", "Australia", "AR", "", "Capped", 75, 83], ["AL4", "Dunith Wellalage", "Sri Lanka", "AR", "", "Capped", 100, 84], ["AL4", "Eathan Bosch", "South Africa", "AR", "", "Capped", 75, 83], ["AL4", "Jason Smith", "South Africa", "AR", "", "Capped", 75, 82], ["AL4", "Zak Foulkes", "New Zealand", "AR", "CSK", "Capped", 100, 83], ["FA4", "Billy Stanlake", "Australia", "BOWL", "", "Capped", 125, 83], ["FA4", "Dushmantha Chameera", "Sri Lanka", "BOWL", "DC", "Capped", 100, 84], ["FA4", "Kwena Maphaka", "South Africa", "BOWL", "RR", "Capped", 75, 81], ["FA4", "Lizaad Williams", "South Africa", "BOWL", "", "Capped", 75, 82], ["FA4", "Matthew Fisher", "New Zealand", "BOWL", "", "Capped", 100, 83], ["UBA4", "Aarya Desai", "India", "BAT", "", "Uncapped", 30, 78], ["UBA4", "Adarsh Singh", "India", "BAT", "", "Uncapped", 30, 78], ["UBA4", "Danish Malewar", "India", "BAT", "MI", "Uncapped", 30, 78], ["UBA4", "Parth Choudhary", "India", "BAT", "", "Uncapped", 30, 78], ["UBA4", "Rohan Kunnummal", "India", "BAT", "", "Uncapped", 30, 78], ["UBA4", "Sachin Yadav", "India", "BAT", "", "Uncapped", 30, 78], ["UBA4", "Salman Nizar", "India", "BAT", "", "Uncapped", 30, 78], ["UBA4", "Yajas Sharma", "India", "BAT", "", "Uncapped", 30, 78], ["UAL4", "Aman Bhadoriya", "India", "AR", "", "Uncapped", 30, 78], ["UAL4", "Arjun Azad", "India", "AR", "", "Uncapped", 30, 78], ["UAL4", "Aryaman Singh", "India", "AR", "", "Uncapped", 30, 78], ["UAL4", "Maxwell Swaminathan", "India", "AR", "", "Uncapped", 30, 78], ["UAL4", "Pugazhendi Akash", "India", "AR", "", "Uncapped", 30, 78], ["UAL4", "Ritik Tada", "India", "AR", "", "Uncapped", 30, 78], ["UAL4", "Sunny Sandhu", "India", "AR", "", "Uncapped", 30, 78], ["UAL4", "Yash Kadam", "India", "AR", "", "Uncapped", 30, 78], ["UFA4", "Anshuman Hooda", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA4", "Arbind Rai", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA4", "Atif Mushtaq", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA4", "Ishant Bhardwaj", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA4", "JJ Basson", "South Africa", "BOWL", "", "Uncapped", 30, 78], ["UFA4", "Rakshan Readdi", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA4", "Vidwath Kaverappa", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA4", "Vijay Kumar", "India", "BOWL", "", "Uncapped", 30, 78], ["FA5", "Blair Tickner", "New Zealand", "BOWL", "", "Capped", 100, 83], ["FA5", "Jayden Seales", "West Indies", "BOWL", "", "Capped", 150, 85], ["FA5", "Matthew Potts", "England", "BOWL", "", "Capped", 75, 83], ["FA5", "Reece Topley", "England", "BOWL", "", "Capped", 75, 84], ["FA5", "Richard Gleeson", "England", "BOWL", "RCB", "Capped", 150, 83], ["UBA5", "Anirudh Singh", "India", "BAT", "", "Uncapped", 30, 78], ["UBA5", "Anmol Sharma", "India", "BAT", "", "Uncapped", 30, 78], ["UBA5", "Matthew de Villiers", "South Africa", "BAT", "", "Uncapped", 30, 78], ["UBA5", "Musaif Ajaz", "India", "BAT", "", "Uncapped", 30, 78], ["UBA5", "Rahul Raj Namala", "India", "BAT", "", "Uncapped", 30, 78], ["UAL5", "Atharva Ankolekar", "India", "AR", "MI", "Uncapped", 30, 78], ["UAL5", "Daksh Kamra", "India", "AR", "KKR", "Uncapped", 30, 78], ["UAL5", "Dev Lakra", "India", "AR", "", "Uncapped", 30, 78], ["UAL5", "Eden Apple Tom", "India", "AR", "", "Uncapped", 30, 78], ["UAL5", "Jordan Thompson", "England", "AR", "", "Uncapped", 50, 82], ["UAL5", "Madhav Singh Pathania", "India", "AR", "", "Uncapped", 30, 78], ["UAL5", "Sairaj Patil", "India", "AR", "", "Uncapped", 30, 78], ["UAL5", "Swapnil Singh", "India", "AR", "RCB", "Uncapped", 30, 79], ["UFA5", "Divansh Rawat", "India", "BOWL", "", "Uncapped", 50, 80], ["UFA5", "Ganesh Suthar", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA5", "Jitender Rana", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA5", "Lalit Yadav", "India", "BOWL", "", "Uncapped", 30, 79], ["UFA5", "Manit Jasrotia", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA5", "Parush Mandal", "India", "BOWL", "", "Uncapped", 30, 78], ["UBA6", "Dheeraj Kumar", "India", "BAT", "", "Uncapped", 30, 78], ["UBA6", "S Sooraj Varma", "India", "BAT", "", "Uncapped", 30, 78], ["UBA6", "Shubham Khajuria", "India", "BAT", "", "Uncapped", 30, 78], ["UBA6", "Sumeir Zaveri", "India", "BAT", "", "Uncapped", 30, 78], ["UBA6", "Yash Bhatia", "India", "BAT", "", "Uncapped", 30, 78], ["UAL6", "Aman Khan", "India", "AR", "CSK", "Uncapped", 30, 78], ["UAL6", "Atit Sheth", "India", "AR", "", "Uncapped", 30, 78], ["UAL6", "Chiragvir Dhindsa", "India", "AR", "", "Uncapped", 30, 78], ["UAL6", "Hrithik Shokeen", "India", "AR", "", "Uncapped", 30, 78], ["UAL6", "Mayank Rawat", "India", "AR", "MI", "Uncapped", 30, 78], ["UAL6", "Praveen Dubey", "India", "AR", "PBKS", "Uncapped", 30, 78], ["UAL6", "Tanush Kotian", "India", "AR", "", "Uncapped", 30, 78], ["UAL6", "Yuvraj Chaudhary", "India", "AR", "", "Uncapped", 30, 78], ["UFA6", "Ajay Yadav", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA6", "Gideon Peters", "South Africa", "BOWL", "", "Uncapped", 30, 78], ["UFA6", "Harsh Tanna", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA6", "Irfan Umair", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA6", "Sayed Irfan Aftab", "India", "BOWL", "", "Uncapped", 30, 78], ["UFA6", "Sunil Kumar", "India", "BOWL", "", "Uncapped", 30, 78], ["UAL7", "Divyansh Joshi", "India", "AR", "", "Uncapped", 30, 78], ["UAL7", "Kartik Siddhu", "India", "AR", "", "Uncapped", 30, 78], ["UAL7", "R Rajkumar", "India", "AR", "", "Uncapped", 30, 78], ["UAL7", "Rajandeep Singh", "India", "AR", "", "Uncapped", 30, 78], ["UAL7", "Sammar Gajjar", "India", "AR", "", "Uncapped", 30, 78], ["UAL7", "Shubhang Hegde", "India", "AR", "", "Uncapped", 30, 78], ["UAL7", "Vanshaj Sharma", "India", "AR", "", "Uncapped", 30, 78], ["UAL7", "Yash Dabas", "India", "AR", "", "Uncapped", 30, 78], ["UAL8", "Amshi de Silva", "USA", "AR", "", "Associate", 40, 80], ["UAL8", "Aryan Pandey", "India", "AR", "", "Uncapped", 30, 78], ["UAL8", "Ashwanth Valthapa", "India", "AR", "", "Uncapped", 30, 78], ["UAL8", "Harsh Tyagi", "India", "AR", "", "Uncapped", 30, 78], ["UAL8", "Luckyraj Vaghela", "India", "AR", "", "Uncapped", 30, 78], ["UAL8", "Mopada Ravikiran", "India", "AR", "", "Uncapped", 30, 78], ["UAL8", "Rohit Kumar", "India", "AR", "", "Uncapped", 30, 78], ["UAL8", "Yash Rathod", "India", "AR", "", "Uncapped", 30, 78], ["UAL9", "Ankit Dabas", "India", "AR", "", "Uncapped", 30, 78], ["UAL9", "Irfan ul-Haq", "India", "AR", "", "Uncapped", 30, 78], ["UAL9", "Jitender Pal", "India", "AR", "", "Uncapped", 30, 78], ["UAL9", "Jonty Sidhu", "India", "AR", "", "Uncapped", 30, 78], ["UAL9", "Pavan Shankar", "India", "AR", "", "Uncapped", 30, 78], ["UAL9", "Rohan Rana", "India", "AR", "", "Uncapped", 30, 78], ["UAL9", "Siddhant Bansal", "India", "AR", "", "Uncapped", 30, 78], ["UAL9", "Sumit Sharma", "India", "AR", "", "Uncapped", 30, 78]];
 var ROLE_NAME={BAT:"Batter",WK:"Wicket-keeper",AR:"All-rounder",BOWL:"Bowler"};
 function basePrice(r){return r>=92?2:r>=89?1.5:r>=86?1:r>=83?0.5:r>=80?0.3:0.2}
 function fairPrice(r){var t=[[78,.6],[80,1],[82,1.7],[84,2.8],[86,4.2],[88,6],[90,8.5],[92,12],[94,16],[96,21],[98,26]];
  for(var i=1;i<t.length;i++){if(r<=t[i][0]){var a=t[i-1],b=t[i];return a[1]+(b[1]-a[1])*(r-a[0])/(b[0]-a[0])}}return 26}
 function parsePlayers(){return RAW.map(function(s,i){var p=s.split("|");return{id:i,name:p[0],role:p[1],os:p[2]==="OS",rating:+p[3],former:p[4],base:basePrice(+p[3])}})}
+/* Mini 2027 registry: pool ids 1001-1282 (official order), retained ids 2001+ (TEAMS order).
+   Unique vs Mega ids so online snapshots resolve identically on host, guests and spectators. */
+var MINI_POOL_PLAYERS=MINI_POOL.map(function(p,i){return{id:1001+i,set:p[0],name:p[1],country:p[2],role:p[3],former:p[4],status:p[5],base:p[6]/100,os:p[2]!=="India",rating:p[7]}});
+var MINI_RETAINED_PLAYERS=[];
+TEAMS.forEach(function(t){MINI_TEAMS[t.code].retained.forEach(function(p){
+  MINI_RETAINED_PLAYERS.push({id:2001+MINI_RETAINED_PLAYERS.length,name:p[0],role:p[1],os:!!p[2],rating:p[3],former:t.code,base:0,retained:true,tradedIn:!!p[4],country:p[2]?"Overseas":"India"});
+})});
+function miniQueue(len){
+  var all=MINI_POOL_PLAYERS.map(function(p){return{player:p,set:"Set "+p.set}});
+  if(len>=999)return all;
+  var headline={BA1:1,AL1:1,WK1:1,FA1:1,SP1:1};
+  var extraSets=len>=70?{AL2:1,FA2:1}:{};
+  var uncapped={"Nitish Rana":1,"Nehal Wadhera":1,"Prashant Veer":1,"Abishek Porel":1,"Shahrukh Khan":1,"Ishant Sharma":1,"Abhinav Manohar":1,"Swapnil Singh":1,"Aman Khan":1};
+  if(len>=70)["Mahipal Lomror","Himmat Singh","Uday Saharan","Yash Dhull","Khilan Patel","Abhilash Shetty","Naman Tiwari","Kumar Kartikeya","Mayank Markande","Atharva Taide","Vihaan Malhotra","Yudhvir Singh","Chetan Sakariya","Anmolpreet Singh"].forEach(function(n){uncapped[n]=1});
+  return all.filter(function(l){return headline[l.player.set]||extraSets[l.player.set]||uncapped[l.player.name]});
+}
 function $(id){return document.getElementById(id)}
 function fmt(n){return "₹"+(Math.round(n*100)/100).toFixed(n<1?2:(n%1?2:0)).replace(/\.00$/,"")+" Cr"}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -432,16 +456,19 @@ function toast(msg){var t=$("toast");t.textContent=msg;t.classList.remove("hidde
 /* ---------- setup ---------- */
 var sel={mode:"mini",len:70,team:"RCB",vis:"private"};
 var MODE_DESC={
- mini:"Retained cores are already in place (4 per franchise). You start with ₹65 Cr to complete a squad of 15+ from the auction pool.",
+ mini:"Real IPL 2027 retentions and trades are already applied. Each franchise starts with its real remaining purse and open slots (e.g. LSG ₹47.45 Cr / 7 slots, GT ₹9.75 Cr / 3 slots) and bids on the official 282-player list in set order.",
  mega:"Everyone is back in the pool. ₹120 Cr purse, empty squads, and 2 Right-to-Match cards per franchise to reclaim former players."
 };
 function renderSetup(){
  $("modeDesc").textContent=MODE_DESC[sel.mode];
  document.querySelectorAll("#modeSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.mode===sel.mode?"true":"false")});
- document.querySelectorAll("#lenSeg button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.len===sel.len?"true":"false")});
+ document.querySelectorAll("#lenSeg button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.len===sel.len?"true":"false");
+   if(+b.dataset.len>=999)b.textContent=sel.mode==="mini"?"Marathon · all 282 lots":"Marathon · full pool";});
  document.querySelectorAll("#visSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.vis===sel.vis?"true":"false")});
  $("teamPick").innerHTML=TEAMS.map(function(t){
-  return '<button type="button" class="team-pick" data-team="'+t.code+'" aria-pressed="'+(sel.team===t.code)+'"><span class="code"><span class="dot" style="background:'+t.color+'"></span>'+t.code+'</span><small>'+esc(t.name)+'</small><small>AI style if not you: '+esc(t.style)+'</small></button>';
+  var mt=MINI_TEAMS[t.code];
+  var miniLine=sel.mode==="mini"?'<small>Purse '+fmt(mt.purse)+' · '+mt.slots+' slots ('+mt.osSlots+' OS) · '+mt.retained.length+' retained</small>':'';
+  return '<button type="button" class="team-pick" data-team="'+t.code+'" aria-pressed="'+(sel.team===t.code)+'"><span class="code"><span class="dot" style="background:'+t.color+'"></span>'+t.code+'</span><small>'+esc(t.name)+'</small>'+miniLine+'<small>AI style if not you: '+esc(t.style)+'</small></button>';
  }).join("");
  document.querySelectorAll("#teamPick button").forEach(function(b){b.onclick=function(){sel.team=b.dataset.team;renderSetup()}});
 }
@@ -458,10 +485,22 @@ function isHuman(code){return !!(G&&G.humans&&G.humans[code])}
 function ownerLabel(code){return isHuman(code)?G.humans[code].name:"AI"}
 function osCount(t){return t.squad.filter(function(p){return p.os}).length}
 function roleCount(t,r){return t.squad.filter(function(p){return p.role===r}).length}
-function reserveFor(t){var need=Math.max(0,15-t.squad.length-1);return need*0.2}
+function slotsLeft(t){if(!G||G.mode!=="mini")return 18-t.squad.length;
+ return MINI_TEAMS[t.code].slots-(t.squad.length-MINI_TEAMS[t.code].retained.length)}
+function osSlotsLeft(t){if(!G||G.mode!=="mini")return 8-osCount(t);
+ var osRet=MINI_TEAMS[t.code].retained.filter(function(p){return p[2]}).length;
+ return MINI_TEAMS[t.code].osSlots-(osCount(t)-osRet)}
+function reserveFor(t){
+ if(G&&G.mode==="mini")return Math.max(0,slotsLeft(t)-1)*0.3;
+ var need=Math.max(0,15-t.squad.length-1);return need*0.2}
 function canBid(t,price,player){
- if(t.squad.length>=18)return false;
- if(player.os&&osCount(t)>=8)return false;
+ if(G&&G.mode==="mini"){
+   if(slotsLeft(t)<=0)return false;
+   if(player.os&&osSlotsLeft(t)<=0)return false;
+ }else{
+   if(t.squad.length>=18)return false;
+   if(player.os&&osCount(t)>=8)return false;
+ }
  return price<=t.purse-reserveFor(t)+1e-9;
 }
 function increment(price){return price<1?0.1:price<5?0.25:price<10?0.5:1}
@@ -473,32 +512,35 @@ function startAuction(extra){
  if(extra.len)sel.len=extra.len;
  if(extra.myCode)sel.team=extra.myCode;
  var owner=extra.owner||($("ownerName").value||"").trim()||"You";
- var players=parsePlayers();
- var byName={};players.forEach(function(p){byName[p.name]=p});
  var teams=TEAMS.map(function(t){
    return {code:t.code,name:t.name,color:t.color,style:t.style,aggro:t.aggro,
-     purse:sel.mode==="mini"?65:120,rtm:sel.mode==="mega"?2:0,squad:[],spent:0};
+     purse:sel.mode==="mini"?MINI_TEAMS[t.code].purse:120,rtm:sel.mode==="mega"?2:0,squad:[],spent:0};
  });
- var retainedNames={};
+ var queue;
  if(sel.mode==="mini"){
+   /* real retained squads (trades applied); pool is the official 282 in set order */
    teams.forEach(function(t){
-     (RETAINED[t.code]||[]).forEach(function(n){var p=byName[n];if(p){retainedNames[n]=1;t.squad.push(Object.assign({},p,{price:0,retained:true}))}});
+     MINI_RETAINED_PLAYERS.filter(function(p){return p.former===t.code}).forEach(function(p){
+       t.squad.push(Object.assign({},p,{price:0,retained:true}));
+     });
    });
+   queue=miniQueue(sel.len);
+ }else{
+   var players=parsePlayers();
+   var pool=players;
+   /* sets: marquee first, then role sets by rating */
+   var marquee=pool.filter(function(p){return p.rating>=90});
+   var rest=pool.filter(function(p){return p.rating<90});
+   marquee.sort(function(a,b){return b.rating-a.rating});
+   var sets=[["Marquee set",marquee]];
+   ["BAT","WK","AR","BOWL"].forEach(function(r){
+     var list=rest.filter(function(p){return p.role===r}).sort(function(a,b){return b.rating-a.rating});
+     sets.push([ROLE_NAME[r]+"s set",list]);
+   });
+   queue=[];
+   sets.forEach(function(s){s[1].forEach(function(p){queue.push({player:p,set:s[0]})})});
+   if(sel.len<999)queue=queue.slice(0,sel.len);
  }
- var pool=players.filter(function(p){return !retainedNames[p.name]});
- /* sets: marquee first, then role sets by rating */
- var marquee=pool.filter(function(p){return p.rating>=90});
- var rest=pool.filter(function(p){return p.rating<90});
- marquee.sort(function(a,b){return b.rating-a.rating});
- var sets=[["Marquee set",marquee]];
- ["BAT","WK","AR","BOWL"].forEach(function(r){
-   var list=rest.filter(function(p){return p.role===r}).sort(function(a,b){return b.rating-a.rating});
-   /* interleave tiers so early lots stay interesting: shuffle within rating bands */
-   sets.push([ROLE_NAME[r]+"s set",list]);
- });
- var queue=[];
- sets.forEach(function(s){s[1].forEach(function(p){queue.push({player:p,set:s[0]})})});
- if(sel.len<999)queue=queue.slice(0,sel.len);
  var humans=extra.humans||{};humans[sel.team]={id:extra.myId||"solo",name:owner};
  G={mode:sel.mode,myCode:sel.team,owner:owner,teams:teams,queue:queue,queueLen:queue.length,upcoming:null,idx:0,
     current:null,currentSet:"",bid:0,leader:null,timeLeft:15,paused:false,over:false,
@@ -513,7 +555,7 @@ function startAuction(extra){
  $("rtmPill").style.display=sel.mode==="mega"?"":"none";
  $("mySquadTitle").textContent=sel.team+" squad ("+owner+")";
  updateRoomBanner();
- addFeed("<b>Auction started.</b> "+(sel.mode==="mini"?"Retained cores in place, ₹65 Cr each to spend.":"₹120 Cr each, 2 RTM cards per franchise.")+(G.online?" "+Object.keys(humans).length+" human owner(s), AI fills the rest.":""));
+ addFeed("<b>Auction started.</b> "+(sel.mode==="mini"?"Real retained squads and trades applied — "+queue.length+" lots from the official 282-player list, in set order.":"₹120 Cr each, 2 RTM cards per franchise.")+(G.online?" "+Object.keys(humans).length+" human owner(s), AI fills the rest.":""));
  window.scrollTo(0,0);
  nextLot();
 }
@@ -549,6 +591,22 @@ function renderTimer(){
  $("timerNum").textContent=G.paused?"Paused":Math.ceil(G.timeLeft)+"s"+(G.leader?"":" · no bids yet");
 }
 function botValuation(t,p){
+ if(G&&G.mode==="mini"){
+   var mv=fairPrice(p.rating)*1.55*t.aggro*(0.78+Math.random()*0.42);
+   var mNeed={BAT:7,WK:3,AR:6,BOWL:7}[p.role],mHave=roleCount(t,p.role);
+   if(mHave<mNeed)mv*=1.12; else if(mHave>=mNeed+3)mv*=0.78;
+   if(p.role==="WK"&&mHave===0)mv*=1.3;
+   var sl=slotsLeft(t),osl=osSlotsLeft(t);
+   if(p.os&&osl<=1&&p.rating<87)mv*=0.72; else if(p.os&&osl<=2&&p.rating<84)mv*=0.85;
+   if(sl<=3&&p.rating<85)mv*=0.5; else if(sl<=5&&p.rating<82)mv*=0.68; else if(sl>=8)mv*=1.05;
+   var avg=t.purse/Math.max(1,sl);
+   if(avg<3)mv*=0.85; else if(avg>6)mv*=1.4; else if(avg>5)mv*=1.22; else if(avg>4)mv*=1.1;
+   var lotsLeft=(G.queueLen||G.queue.length)-G.idx;
+   if(lotsLeft<=sl)mv*=1.3; else if(lotsLeft<=sl*3)mv*=1.15;
+   if(t.style==="All-rounder lover"&&p.role==="AR")mv*=1.15;
+   if(t.style==="Youth scout"&&p.rating>=85&&p.rating<=88)mv*=1.12;
+   return mv;
+ }
  var v=fairPrice(p.rating)*t.aggro*(0.78+Math.random()*0.42);
  var need={BAT:5,WK:2,AR:4,BOWL:5}[p.role];
  var have=roleCount(t,p.role);
@@ -589,7 +647,9 @@ function userBid(){
  if(G.leader&&G.leader.code===G.myCode){toast("You are already the highest bidder.");return}
  var price=nextPrice();
  if(!canBid(me(),price,G.current)){
-   toast(me().squad.length>=18?"Your squad is full (18).":(G.current.os&&osCount(me())>=8?"Overseas limit reached (8).":"Not enough purse — you must keep enough to fill a 15-player squad."));
+   toast(G.mode==="mini"
+     ?(slotsLeft(me())<=0?"All your squad slots are filled.":(G.current.os&&osSlotsLeft(me())<=0?"No overseas slots left for your franchise.":"Not enough purse — keep ₹30 lakh for each remaining slot."))
+     :(me().squad.length>=18?"Your squad is full (18).":(G.current.os&&osCount(me())>=8?"Overseas limit reached (8).":"Not enough purse — you must keep enough to fill a 15-player squad.")));
    return;
  }
  placeBid(me(),price);
@@ -702,12 +762,14 @@ function renderAuction(){
  var qlen=G.queueLen||G.queue.length;
  $("lotNum").textContent=Math.min(G.idx+1,qlen)+" / "+qlen;
  $("myPurse").textContent=fmt(m.purse);
- $("mySquadCount").textContent=m.squad.length+" / 15+";
+ $("mySquadCount").textContent=G.mode==="mini"?m.squad.length+" players · "+Math.max(0,slotsLeft(m))+" slots ("+Math.max(0,osSlotsLeft(m))+" OS)":m.squad.length+" / 15+";
  $("myRtm").textContent=m.rtm;
  if(p){
    $("lotSet").textContent=G.currentSet+" · Lot "+(G.idx+1);
    $("lotName").textContent=p.name;
-   $("lotMeta").innerHTML="<span>"+ROLE_NAME[p.role]+"</span><span>"+(p.os?"Overseas":"Indian")+"</span><span>Former team "+p.former+"</span><span>Base "+fmt(p.base)+"</span>";
+   $("lotMeta").innerHTML=G.mode==="mini"
+     ?"<span>"+ROLE_NAME[p.role]+"</span><span>"+esc(p.country)+(p.os?" · Overseas":"")+"</span><span>"+esc(p.status)+"</span>"+(p.former?"<span>2026 team "+esc(p.former)+"</span>":"")+"<span>Base "+fmt(p.base)+"</span>"
+     :"<span>"+ROLE_NAME[p.role]+"</span><span>"+(p.os?"Overseas":"Indian")+"</span><span>Former team "+p.former+"</span><span>Base "+fmt(p.base)+"</span>";
    $("lotRating").textContent=p.rating;
    $("bidNow").textContent=G.leader?fmt(G.bid):fmt(p.base);
    $("bidLeader").innerHTML=G.pendingRTM?("RTM decision: <b>"+G.pendingRTM.formerCode+"</b> may match "+fmt(G.pendingRTM.price)):(G.leader?("Highest bid: <span style='color:"+G.leader.color+"'>"+G.leader.code+"</span>"+(G.leader.code===G.myCode&&!G.spectator?" (you)":isHuman(G.leader.code)?" ("+esc(ownerLabel(G.leader.code))+")":"")):"No bids yet — opening at base price");
@@ -725,13 +787,14 @@ function renderAuction(){
  }
  renderTimer();
  $("teamTable").innerHTML=G.teams.slice().sort(function(a,b){return b.squad.length-a.squad.length||b.purse-a.purse}).map(function(t){
-   return '<div class="trow'+(t.code===G.myCode&&!G.spectator?" me":"")+(G.leader&&G.leader.code===t.code?" leading-now":"")+'"><span class="dot" style="background:'+t.color+';margin:0"></span><span><span class="nm">'+t.code+(t.code===G.myCode&&!G.spectator?" (you)":isHuman(t.code)?" · "+esc(ownerLabel(t.code)):" · AI")+'</span><small>'+t.squad.length+' players · '+osCount(t)+' OS'+(G.mode==="mega"?" · "+t.rtm+" RTM":"")+'</small></span><span class="purse">'+fmt(t.purse)+'</span></div>';
+   var sub=G.mode==="mini"?t.squad.length+' players · '+Math.max(0,slotsLeft(t))+' slots left ('+Math.max(0,osSlotsLeft(t))+' OS)':t.squad.length+' players · '+osCount(t)+' OS · '+t.rtm+' RTM';
+   return '<div class="trow'+(t.code===G.myCode&&!G.spectator?" me":"")+(G.leader&&G.leader.code===t.code?" leading-now":"")+'"><span class="dot" style="background:'+t.color+';margin:0"></span><span><span class="nm">'+t.code+(t.code===G.myCode&&!G.spectator?" (you)":isHuman(t.code)?" · "+esc(ownerLabel(t.code)):" · AI")+'</span><small>'+sub+'</small></span><span class="purse">'+fmt(t.purse)+'</span></div>';
  }).join("");
  var upcoming=G.upcoming||G.queue.slice(G.idx+1,G.idx+6);
- $("upNext").innerHTML=upcoming.length?upcoming.map(function(l){return "<p><b>"+esc(l.player.name)+"</b> · "+ROLE_NAME[l.player.role]+" · "+l.player.rating+" · base "+fmt(l.player.base)+"</p>"}).join(""):"<p>No more lots.</p>";
+ $("upNext").innerHTML=upcoming.length?upcoming.map(function(l){return "<p><b>"+esc(l.player.name)+"</b> · "+(G.mode==="mini"?esc(l.set)+" · ":"")+ROLE_NAME[l.player.role]+" · "+l.player.rating+" · base "+fmt(l.player.base)+"</p>"}).join(""):"<p>No more lots.</p>";
  var order={WK:0,BAT:1,AR:2,BOWL:3};
  $("mySquad").innerHTML=m.squad.length?m.squad.slice().sort(function(a,b){return order[a.role]-order[b.role]||b.rating-a.rating}).map(function(pl){
-   return '<div class="srow"><span><b>'+esc(pl.name)+'</b> <span class="tag">'+pl.role+(pl.os?" · OS":"")+'</span></span><span>'+(pl.retained?"Retained":fmt(pl.price))+'</span></div>';
+   return '<div class="srow"><span><b>'+esc(pl.name)+'</b> <span class="tag">'+pl.role+(pl.os?" · OS":"")+'</span></span><span>'+(pl.retained?(pl.tradedIn?"Traded in":"Retained"):fmt(pl.price))+'</span></div>';
  }).join(""):'<p style="color:var(--muted);margin:0">No players yet — win your first lot.</p>';
 }
 
@@ -739,27 +802,32 @@ function renderAuction(){
 function finishAuction(){
  if(G.over)return;
  G.over=true;clearInterval(G.tickTimer);clearTimeout(G.botTimer);
- /* accelerated round: fill every squad to 15 from unsold + remaining pool at base price */
+ /* accelerated round: fill squads below the minimum (18 Mini / 15 Mega) at base price,
+    respecting Mini slot and overseas-slot limits */
+ var minSquad=G.mode==="mini"?18:15;
  var used={};
  G.teams.forEach(function(t){t.squad.forEach(function(p){used[p.id]=1})});
- var leftovers=parsePlayers().filter(function(p){return !used[p.id]}).sort(function(a,b){return b.rating-a.rating});
+ var sourcePool=G.mode==="mini"?MINI_POOL_PLAYERS:parsePlayers();
+ var leftovers=sourcePool.filter(function(p){return !used[p.id]}).sort(function(a,b){return b.rating-a.rating});
  var filled=0;
  var guard=0;
  while(guard++<40){
-   var needy=G.teams.filter(function(t){return t.squad.length<15});
+   var needy=G.teams.filter(function(t){return t.squad.length<minSquad});
    if(!needy.length||!leftovers.length)break;
    var progressed=false;
    needy.forEach(function(t){
-     if(t.squad.length>=15)return;
-     var idx=leftovers.findIndex(function(p){
-       if(p.os&&osCount(t)>=8)return false;
+     if(t.squad.length>=minSquad)return;
+     function fits(p){
        if(p.base>t.purse)return false;
+       if(G.mode==="mini"){if(slotsLeft(t)<=0)return false;if(p.os&&osSlotsLeft(t)<=0)return false}
+       else if(p.os&&osCount(t)>=8)return false;
        return true;
-     });
+     }
+     var idx=leftovers.findIndex(fits);
      /* prefer a role the team is short on among the top leftovers */
      var bestIdx=idx,bestScore=-1;
      leftovers.slice(0,25).forEach(function(p,i){
-       if(p.os&&osCount(t)>=8)return;if(p.base>t.purse)return;
+       if(!fits(p))return;
        var need={BAT:5,WK:2,AR:4,BOWL:5}[p.role];
        var score=p.rating+(roleCount(t,p.role)<need?6:0);
        if(score>bestScore){bestScore=score;bestIdx=i}
@@ -838,7 +906,7 @@ function renderXI(){
  var order={WK:0,BAT:1,AR:2,BOWL:3};
  $("xiList").innerHTML=m.squad.slice().sort(function(a,b){return order[a.role]-order[b.role]||b.rating-a.rating}).map(function(p){
    var on=!!G.xiSel[p.id];
-   return '<button type="button" class="xi-card" data-id="'+p.id+'" aria-pressed="'+on+'"'+(G.spectator?" disabled":"")+'><span class="tick">'+(on?"✓ XI":"")+'</span><span class="nm">'+esc(p.name)+'</span><small>'+ROLE_NAME[p.role]+(p.os?" · Overseas":" · Indian")+' · Rating '+p.rating+' · '+(p.retained?"Retained":fmt(p.price))+'</small></button>';
+   return '<button type="button" class="xi-card" data-id="'+p.id+'" aria-pressed="'+on+'"'+(G.spectator?" disabled":"")+'><span class="tick">'+(on?"✓ XI":"")+'</span><span class="nm">'+esc(p.name)+'</span><small>'+ROLE_NAME[p.role]+(p.os?" · Overseas":" · Indian")+' · Rating '+p.rating+' · '+(p.retained?(p.tradedIn?"Traded in":"Retained"):fmt(p.price))+'</small></button>';
  }).join("");
  document.querySelectorAll("#xiList .xi-card").forEach(function(b){
    b.onclick=function(){var id=b.dataset.id;if(G.xiSel[id])delete G.xiSel[id];else G.xiSel[id]=1;renderXI();syncMyXI()};
@@ -941,7 +1009,7 @@ document.addEventListener("keydown",function(e){
 /* ---------- online rooms (Supabase Realtime broadcast + presence; no tables needed) ---------- */
 var SB_URL="https://wzersvxdgajupvxfoqxq.supabase.co";
 var SB_KEY="sb_publishable_RciM53qtlKXyo5mrOv7eWA_FORf13AY";
-var PLAYERS_BY_ID={};parsePlayers().forEach(function(p){PLAYERS_BY_ID[p.id]=p});
+var PLAYERS_BY_ID={};parsePlayers().concat(MINI_POOL_PLAYERS,MINI_RETAINED_PLAYERS).forEach(function(p){PLAYERS_BY_ID[p.id]=p});
 var NET={sb:null,clientId:"c"+Math.random().toString(36).slice(2,10),lobbyChan:null,lobbyReady:false,
  roomChan:null,code:null,isHost:false,isPublic:false,phase:null,members:{},settings:null,
  myTeam:null,spectate:false,joined:false,joinTimer:null,hostId:null,shownPhase:null,bcastTimer:null,hostGone:false};
