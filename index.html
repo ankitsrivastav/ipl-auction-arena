@@ -67,6 +67,7 @@ body:has(#lobbyScreen:not(.hidden)) .foot,body:has(#auctionScreen:not(.hidden)) 
 .setup-top .lab{margin-top:0}
 .lab{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
 input[type=text]{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 12px;font-size:14px}
+input.name-missing{border-color:#e5484d!important;box-shadow:0 0 0 3px rgba(229,72,77,.25)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{flex:1 1 0;min-width:0;padding:0 8px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--accent-tint);color:var(--accent-text);border-color:var(--accent)}
@@ -294,8 +295,8 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
         <h2>Set up your auction</h2>
         <div class="setup-top">
           <div class="field-name">
-            <label class="lab" for="ownerName">Your name (owner)</label>
-            <input type="text" id="ownerName" maxlength="24" placeholder="e.g. Ankit" autocomplete="off">
+            <label class="lab" for="ownerName">Your name (required)</label>
+            <input type="text" id="ownerName" maxlength="24" placeholder="e.g. Ankit" autocomplete="off" aria-required="true">
           </div>
           <div>
             <span class="lab">Auction mode</span>
@@ -1445,7 +1446,7 @@ function downloadCard(){
 }
 
 /* ---------- wiring ---------- */
-$("startBtn").onclick=function(){if(typeof NET!=="undefined"&&NET.busy)return;startAuction()};
+$("startBtn").onclick=function(){if(typeof NET!=="undefined"&&NET.busy)return;if(!requireName())return;startAuction()};
 $("bidBtn").onclick=userBid;
 $("passBtn").onclick=function(){
  if(!G||G.over||G.spectator||G.online)return;
@@ -1496,6 +1497,19 @@ var NET={sb:null,code:null,name:null,myTeam:null,viewTeam:null,spectate:false,pi
  connErr:false,lastErrToast:0,poolQueue:null,poolKey:null,roomQueue:null,lobbySig:null,lobbyPick:null,timerBusy:false,
  chat:[],chatIds:{},chatOpen:window.innerWidth>760,chatUnread:0,chatReady:false};
 function myName(fallback){return ($("ownerName").value||"").trim()||fallback}
+/* Naming is compulsory: no solo start, room creation or room join without a
+   real name in the box — nobody plays as "Guest". Restores whose saved name
+   is missing or a legacy fallback ("Guest"/"Spectator"/"Host") must enter
+   one too. Returns the name, or null after flagging the empty field. */
+function requireName(){
+ var el=$("ownerName"),v=(el.value||"").trim();
+ if(v){el.classList.remove("name-missing");return v}
+ el.classList.add("name-missing");
+ el.scrollIntoView({behavior:"smooth",block:"center"});
+ try{el.focus({preventScroll:true})}catch(e){el.focus()}
+ toast("Please enter your name first — it's shown to everyone in the game.");
+ return null;
+}
 function netStatus(text,cls){var el=$("netStatus");el.textContent=text;el.className="pill "+(cls||"")}
 function roomsUnavailable(){
  netStatus("Rooms unavailable — solo vs AI still works","status-bad");
@@ -1734,6 +1748,7 @@ function resetSession(){
 }
 async function createRoom(){
  if(!requireOnline()||NET.busy)return;
+ if(!requireName())return;
  NET.busy=true;$("createRoomBtn").disabled=true;
  try{
    resetSession();
@@ -1758,6 +1773,8 @@ async function joinRoom(code,spectate,meta,restore){
  if(!requireOnline()||NET.busy)return;
  code=(code||"").trim().toUpperCase();
  if(code.length!==6){toast("Enter the 6-character room code.");return}
+ var savedName=restore&&restore.name?String(restore.name).trim():"";
+ if(!savedName||savedName==="Guest"||savedName==="Spectator"||savedName==="Host"){if(!requireName())return}
  NET.busy=true;
  try{
    resetSession();
@@ -2192,6 +2209,7 @@ $("createRoomBtn").onclick=createRoom;
 $("joinRoomBtn").onclick=function(){joinRoom($("roomCodeInput").value,false)};
 $("spectateBtn").onclick=function(){joinRoom($("roomCodeInput").value,true)};
 $("roomCodeInput").addEventListener("keydown",function(e){if(e.key==="Enter")joinRoom($("roomCodeInput").value,false)});
+$("ownerName").addEventListener("input",function(){this.classList.remove("name-missing")});
 $("startOnlineBtn").onclick=function(){
  var status=NET.state?NET.state.status:"lobby";
  if(status==="live"&&!NET.picking){NAV.hold=null;applyState(NET.state);saveRoomSession();return}
