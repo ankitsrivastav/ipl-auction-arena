@@ -1560,8 +1560,10 @@ function renderAllSquads(rows){
  });
 }
 function fitCanvasText(ctx,text,maxW){
- if(ctx.measureText(text).width<=maxW)return text;
- while(text.length>4&&ctx.measureText(text+"…").width>maxW)text=text.slice(0,-1);
+ /* 1.15 safety factor: measured text widths can under-report the final
+    rasterised width slightly, which let long names touch their tags. */
+ if(ctx.measureText(text).width*1.15<=maxW)return text;
+ while(text.length>4&&ctx.measureText(text+"…").width*1.15>maxW)text=text.slice(0,-1);
  return text+"…";
 }
 function downloadSquadCard(code){
@@ -1580,7 +1582,7 @@ function downloadSquadCard(code){
  x.fillText((G.mode==="mini"?"Mini Auction 2027":"Mega Auction")+" · Rating "+r.overall+"/100",56,240);
  x.fillText("Spent "+fmt(t.spent)+" · Purse left "+fmt(t.purse)+" · "+n+" players",56,290);
  x.fillStyle="#8fb0fa";x.font="700 30px Archivo, sans-serif";x.fillText("FULL SQUAD",56,356);
- x.fillStyle="#ffffff";x.font="500 27px Archivo, sans-serif";
+ x.fillStyle="#ffffff";x.font="500 25px Archivo, sans-serif";
  t.squad.forEach(function(p,i){
    var col=cols===1?0:Math.floor(i/perCol),rowI=i%perCol;
    var cx=col===0?56:620,cy=404+rowI*rowH,right=col===0?592:1144;
@@ -1631,7 +1633,7 @@ function downloadCard(){
  x.fillText((G.mode==="mini"?"Mini Auction 2027":"Mega Auction")+" · Rating "+r.overall+"/100 · Ranked #"+(G.finalRank||"–")+" of 10",56,240);
  x.fillText("Spent "+fmt(m.spent)+" · Purse left "+fmt(m.purse)+" · "+m.squad.length+" players",56,290);
  x.fillStyle="#8fb0fa";x.font="700 30px Archivo, sans-serif";x.fillText("PLAYING XI",56,356);
- x.font="500 27px Archivo, sans-serif";
+ x.font="500 25px Archivo, sans-serif";
  xi.forEach(function(p,i){
    var col=i<xiPerCol?0:1,rowI=i%xiPerCol;
    var cx=col===0?56:620,cy=xiRowsY+rowI*rowH,right=col===0?592:1144;
@@ -1647,7 +1649,7 @@ function downloadCard(){
    x.textAlign="right";x.fillStyle="#c7cedb";x.fillText(tag(imp),1144,impY);x.textAlign="left";
  }
  x.fillStyle="#8fb0fa";x.font="700 30px Archivo, sans-serif";x.fillText("REMAINING PLAYERS",56,remHeadY);
- x.font="500 27px Archivo, sans-serif";
+ x.font="500 25px Archivo, sans-serif";
  rest.forEach(function(p,i){
    var col=remCols===1?0:Math.floor(i/remPerCol),rowI=i%remPerCol;
    var cx=col===0?56:620,cy=remY+rowI*rowH,right=col===0?592:1144;
