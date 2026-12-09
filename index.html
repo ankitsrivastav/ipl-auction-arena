@@ -93,6 +93,15 @@ input[type=text]{width:100%;min-height:38px;border-radius:9px;border:1px solid v
 .member:last-child{border-bottom:0}
 .member small{display:block;color:var(--muted);font-weight:600;font-size:12px}
 select{min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:.45rem .65rem;font-weight:700}
+/* bid-timer chips (create room, lobby, live header) */
+.online-grid .lab.timer-create-lab{margin-top:10px}
+.timer-control{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
+#liveTimerControl{margin:0 0 10px}
+.timer-control .timer-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.timer-seg{gap:4px}
+.timer-seg button{flex:0 0 auto;min-height:32px;padding:.3rem .55rem;font-size:12.5px}
+.timer-note{color:var(--muted);font-size:12.5px;font-weight:600}
+.timer-readonly{color:var(--muted);font-size:13px;font-weight:700}
 .banner{background:var(--chip);border:1px solid var(--gold);border-radius:11px;padding:8px 12px;font-weight:700;margin-bottom:8px;font-size:13.5px}
 /* shared screen chrome */
 .topbar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0 10px}
@@ -308,6 +317,14 @@ select{min-height:38px;border-radius:9px;border:1px solid var(--line);background
             <button type="button" data-vis="private" aria-pressed="true" aria-label="Private room, code only">Private</button>
             <button type="button" data-vis="public" aria-pressed="false" aria-label="Public room, listed below">Public</button>
           </div>
+          <span class="lab timer-create-lab">Bid timer per lot</span>
+          <div class="seg timer-seg" id="createTimerSeg" role="group" aria-label="Bid timer per lot">
+            <button type="button" data-seconds="5" aria-pressed="false">5s</button>
+            <button type="button" data-seconds="10" aria-pressed="false">10s</button>
+            <button type="button" data-seconds="15" aria-pressed="true">15s</button>
+            <button type="button" data-seconds="20" aria-pressed="false">20s</button>
+            <button type="button" data-seconds="25" aria-pressed="false">25s</button>
+          </div>
           <button class="cta" id="createRoomBtn" type="button">Create room &amp; get code</button>
         </div>
         <div>
@@ -357,6 +374,7 @@ select{min-height:38px;border-radius:9px;border:1px solid var(--line);background
         <button id="claimBtn" type="button" disabled>Take this franchise</button>
         <button id="spectateLobbyBtn" type="button">Spectate instead</button>
       </div>
+      <div id="lobbyTimerControl" class="timer-control hidden"></div>
       <span class="lab">In the room</span>
       <div id="lobbyMembers"></div>
       <button class="cta hidden" id="startOnlineBtn" type="button">Start the auction →</button>
@@ -379,6 +397,7 @@ select{min-height:38px;border-radius:9px;border:1px solid var(--line);background
         <span class="pill" id="rtmPill">RTM cards <b id="myRtm">–</b></span>
       </div>
     </div>
+    <div id="liveTimerControl" class="timer-control hidden"></div>
     <div class="auction-grid">
       <div class="panel side">
         <div class="tabs" role="tablist" aria-label="Franchises and upcoming lots">
@@ -565,7 +584,7 @@ function toast(msg){var t=$("toast");t.textContent=msg;t.classList.remove("hidde
 <script>
 "use strict";
 /* ---------- setup ---------- */
-var sel={mode:"mini",len:70,team:"RCB",vis:"private"};
+var sel={mode:"mini",len:70,team:"RCB",vis:"private",timer:15};
 var MODE_DESC={
  mini:"Real retentions, trades, purses and open slots applied; lots follow the official 282-player list — sets in order, players drawn randomly within each set.",
  mega:"Everyone is back in the pool. ₹120 Cr purse, empty squads, and 2 Right-to-Match cards per franchise to reclaim former players."
@@ -576,6 +595,7 @@ function renderSetup(){
  document.querySelectorAll("#lenSeg button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.len===sel.len?"true":"false");
    if(+b.dataset.len>=999)b.textContent=sel.mode==="mini"?"Marathon 282":"Marathon";});
  document.querySelectorAll("#visSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.vis===sel.vis?"true":"false")});
+ document.querySelectorAll("#createTimerSeg button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.seconds===sel.timer?"true":"false")});
  $("teamPick").innerHTML=TEAMS.map(function(t){
   var mt=MINI_TEAMS[t.code];
   var miniLine=sel.mode==="mini"?'<small class="mini-line"><span>'+fmt(mt.purse)+'</span><span class="sep"> · </span><span>'+mt.slots+' slots ('+mt.osSlots+' OS)</span><span class="sep"> · </span><span>'+mt.retained.length+' retained</span></small>':'';
@@ -586,6 +606,7 @@ function renderSetup(){
 document.querySelectorAll("#modeSeg button").forEach(function(b){b.onclick=function(){sel.mode=b.dataset.mode;renderSetup()}});
 document.querySelectorAll("#lenSeg button").forEach(function(b){b.onclick=function(){sel.len=+b.dataset.len;renderSetup()}});
 document.querySelectorAll("#visSeg button").forEach(function(b){b.onclick=function(){sel.vis=b.dataset.vis;renderSetup()}});
+document.querySelectorAll("#createTimerSeg button").forEach(function(b){b.onclick=function(){sel.timer=+b.dataset.seconds;renderSetup()}});
 renderSetup();
 
 /* ---------- game state ---------- */
@@ -1187,7 +1208,7 @@ var NET={sb:null,code:null,name:null,myTeam:null,viewTeam:null,spectate:false,pi
  mode:null,len:null,lenLabel:null,visibility:null,state:null,chan:null,joined:false,busy:false,
  heartbeatTimer:null,heartbeatSeq:0,heartbeatApplied:0,zeroHeartbeatFor:null,
  listTimer:null,listBusy:false,xiShown:false,finishTracked:false,
- connErr:false,lastErrToast:0,poolQueue:null,poolKey:null,roomQueue:null,lobbySig:null,lobbyPick:null,
+ connErr:false,lastErrToast:0,poolQueue:null,poolKey:null,roomQueue:null,lobbySig:null,lobbyPick:null,timerBusy:false,
  chat:[],chatIds:{},chatOpen:window.innerWidth>760,chatUnread:0,chatReady:false};
 function myName(fallback){return ($("ownerName").value||"").trim()||fallback}
 function netStatus(text,cls){var el=$("netStatus");el.textContent=text;el.className="pill "+(cls||"")}
@@ -1340,6 +1361,72 @@ function hostPresent(state){
    return state.players[code].name===state.hostName&&isPresent(state.players[code]);
  });
 }
+/* ---------- bid timer (host controls it; control passes down the join order) ---------- */
+var TIMER_OPTIONS=[5,10,15,20,25];
+function lotSeconds(state){
+ var n=parseInt(state&&state.lotSeconds,10);
+ return TIMER_OPTIONS.indexOf(n)>=0?n:15;
+}
+/* The controller is the present player (lastSeen within 15s) who joined
+   earliest — the host first, then the next person who joined, and so on.
+   Recomputed from state on every render, so control passes on its own
+   when someone goes offline and returns when they come back. */
+function roomController(state){
+ if(!state||!state.players)return null;
+ var best=null;
+ Object.keys(state.players).forEach(function(code){
+   var p=state.players[code];
+   if(!isPresent(p))return;
+   var seq=parseInt(p.joinedSeq,10);
+   if(!isFinite(seq))seq=p.name===state.hostName?-1:Number.MAX_SAFE_INTEGER;
+   if(!best||seq<best.seq||(seq===best.seq&&code<best.code))
+     best={code:code,name:String(p.name||"Guest"),seq:seq};
+ });
+ return best;
+}
+async function callSetLotTimer(seconds){
+ var res=await rpcCall("set_lot_timer",{p_code:NET.code,p_name:NET.name,p_seconds:seconds});
+ if(res.error){toast("Timer change didn't go through — connection hiccup, try again.");return false}
+ if(res.data&&res.data.error){toast(friendlyError(res.data.error));return false}
+ return true;
+}
+async function changeLotTimer(seconds){
+ if(!NET.code||NET.timerBusy||TIMER_OPTIONS.indexOf(seconds)<0)return;
+ if(NET.state&&lotSeconds(NET.state)===seconds)return;
+ NET.timerBusy=true;renderTimerControls();
+ try{await callSetLotTimer(seconds)}
+ finally{NET.timerBusy=false;renderTimerControls();heartbeatNow()}
+}
+function renderTimerControls(){
+ renderTimerControl($("lobbyTimerControl"));
+ renderTimerControl($("liveTimerControl"));
+}
+function renderTimerControl(el){
+ if(!el)return;
+ var state=NET.state;
+ if(!NET.code||!state){
+   el.innerHTML="";el.classList.add("hidden");delete el.dataset.sig;return;
+ }
+ var secs=lotSeconds(state),ctrl=roomController(state);
+ var mine=!!(ctrl&&NET.myTeam&&ctrl.code===NET.myTeam&&ctrl.name===NET.name);
+ var sig=secs+"|"+(ctrl?ctrl.code+":"+ctrl.name:"")+"|"+(mine?"me":"other")+"|"+(NET.timerBusy?"busy":"");
+ if(el.dataset.sig===sig&&!el.classList.contains("hidden"))return;
+ el.dataset.sig=sig;el.classList.remove("hidden");
+ if(!mine){
+   el.innerHTML='<span class="timer-readonly">Bid timer: '+secs+'s'+(ctrl?" · controlled by "+esc(ctrl.name):"")+"</span>";
+   return;
+ }
+ el.innerHTML='<span class="timer-label">Bid timer</span>'
+   +'<div class="seg timer-seg" role="group" aria-label="Bid timer per lot">'
+   +TIMER_OPTIONS.map(function(s){
+      return '<button type="button" data-seconds="'+s+'" aria-pressed="'+(s===secs)+'"'
+        +(NET.timerBusy?" disabled":"")+">"+s+"s</button>";
+    }).join("")
+   +'</div><span class="timer-note">You control it · applies from the next lot.</span>';
+ el.querySelectorAll("button[data-seconds]").forEach(function(b){
+   b.onclick=function(){changeLotTimer(+b.dataset.seconds)};
+ });
+}
 /* ---------- create / join / claim ---------- */
 function requireOnline(){
  if(NET.sb)return true;
@@ -1350,7 +1437,8 @@ function resetSession(){
  clearInterval(NET.heartbeatTimer);
  NET.chan=null;NET.code=null;NET.myTeam=null;NET.viewTeam=null;NET.spectate=false;NET.picking=false;
  NET.isHost=false;NET.mode=null;NET.len=null;NET.lenLabel=null;NET.visibility=null;NET.state=null;
- NET.joined=false;NET.xiShown=false;NET.finishTracked=false;NET.connErr=false;NET.lobbySig=null;NET.lobbyPick=null;
+ NET.joined=false;NET.xiShown=false;NET.finishTracked=false;NET.connErr=false;NET.lobbySig=null;NET.lobbyPick=null;NET.timerBusy=false;
+ renderTimerControls();
  NET.roomQueue=null;NET.poolQueue=null;NET.poolKey=null;NET.zeroHeartbeatFor=null;
  NET.heartbeatApplied=++NET.heartbeatSeq; /* ignore any heartbeat still in flight from the old room */
  var _sel=$("lobbyTeamSelect");if(_sel)_sel.innerHTML="";
@@ -1368,10 +1456,12 @@ async function createRoom(){
    if(res.error||!res.data){roomsUnavailable();resetSession();return}
    NET.code=String(res.data).trim().toUpperCase();
    var claim=await rpcCall("claim_franchise",{p_code:NET.code,p_franchise:sel.team,p_name:NET.name});
-   if(claim.data&&claim.data.ok){NET.myTeam=sel.team;NET.spectate=false}
+   var claimOk=!!(claim.data&&claim.data.ok);
+   if(claimOk){NET.myTeam=sel.team;NET.spectate=false}
    else{NET.picking=true;toast(friendlyError(claim.data&&claim.data.error))}
+   if(claimOk)await callSetLotTimer(sel.timer);
    startRoomSession();
-   if(claim.data&&claim.data.state)applyState(claim.data.state);
+   if(claim.data&&claim.data.state&&(!claimOk||lotSeconds(claim.data.state)===sel.timer))applyState(claim.data.state);
    else heartbeatNow();
  }finally{NET.busy=false;$("createRoomBtn").disabled=false}
 }
@@ -1629,6 +1719,7 @@ function applyState(state){
  $("mySquadTitle").textContent=G.myCode+" squad";
  $("hammer").classList.add("hidden");
  updateRoomBanner();
+ renderTimerControls();
  renderAuction();
  if(pendingRTM&&pendingRTM.formerCode===NET.myTeam)showRTMPrompt();
  else $("rtmOverlay").classList.add("hidden");
@@ -1695,6 +1786,7 @@ function renderLobby(){
    :canStart?"The host is away — you can start the auction."
    :NET.spectate&&!NET.myTeam?"You are spectating. The auction will appear here live when the host starts."
    :"Waiting for the host to start the auction…";
+ renderTimerControls();
  updateRoomBanner();
 }
 function updateRoomBanner(){
@@ -1709,6 +1801,7 @@ function updateRoomBanner(){
    every render — no locally decrementing timer, so all screens agree. */
 setInterval(function(){
  if(!G||!G.online||!NET.state||G.phase!=="auction")return;
+ renderTimerControls(); /* presence ages with the clock: control passes the moment the controller goes quiet */
  var left=onlineTimeLeft();
  if(left===null)return;
  G.timeLeft=left;
