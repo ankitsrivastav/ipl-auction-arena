@@ -502,7 +502,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
     <div class="xi-grid">
       <div class="panel xi-list-panel">
         <div class="xi-order" id="xiOrderPanel"><h4>Your Playing XI</h4><div id="xiOrderList"></div></div>
-        <p class="xi-intro">Click players in the order you want them: the first click becomes No. 1, the second No. 2, and so on up to No. 11. Click a numbered player again to remove him — everyone after him moves up a place. Once your XI is full, clicking one more player makes him your Impact Player. You need exactly 11, at most 4 overseas, at least 1 wicket-keeper and at least 5 bowling options (bowlers + all-rounders).</p>
+        <p class="xi-intro">Click players in the order you want them: the first click becomes No. 1, the second No. 2, and so on up to No. 11. Click a numbered player again to remove him — everyone after him moves up a place. Once your XI is full, clicking one more player makes him your Impact Player. You need exactly 11, at most 4 overseas across the XI and Impact Player combined, at least 1 wicket-keeper and at least 5 bowling options (bowlers + all-rounders).</p>
         <div class="xi-list" id="xiList"></div>
         <div class="xi-impact" id="xiImpact"></div>
         <div class="valid" id="xiValid"></div>
@@ -1371,6 +1371,8 @@ function xiProblems(xi){
  var probs=[];
  if(xi.length!==11)probs.push("Pick exactly 11 players ("+xi.length+" selected).");
  if(xi.filter(function(p){return p.os}).length>4)probs.push("Too many overseas players (max 4).");
+ var xip=(typeof impactPlayer==="function")?impactPlayer():null;
+ if(xip&&xip.os&&xi.filter(function(p){return p.os}).length>=4)probs.push("XI + Impact can have at most 4 overseas players — the Impact Player must be Indian when the XI already has 4.");
  if(!xi.some(function(p){return p.role==="WK"}))probs.push("You need at least 1 wicket-keeper.");
  if(xi.filter(function(p){return p.role==="BOWL"||p.role==="AR"}).length<5)probs.push("You need at least 5 bowling options.");
  return probs;
@@ -1472,6 +1474,12 @@ function renderXI(){
  document.querySelectorAll("#xiList .xi-card").forEach(function(b){
    b.onclick=function(){
      var p=m.squad.filter(function(q){return String(q.id)===b.dataset.id})[0];if(!p)return;
+     if(p.os&&G.xiOrder.indexOf(p.id)<0&&G.xiImpact!==p.id){
+       var xiOsN=selectedXI().filter(function(q){return q.os}).length;
+       var curImp=impactPlayer(),impOsN=curImp&&curImp.os?1:0;
+       if(G.xiOrder.length<11&&xiOsN+impOsN>=4){toast("Only 4 overseas allowed in the XII — your Impact Player is overseas, so this pick must be Indian.");return}
+       if(G.xiOrder.length>=11&&xiOsN>=4){toast("Only 4 overseas allowed in the XII — your XI already has 4, so the Impact Player must be Indian.");return}
+     }
      var res=xiApplyClick(G.xiOrder,G.xiImpact,p.id);
      G.xiOrder=res.order;G.xiImpact=res.impact;syncXiSel();renderXI();syncMyXI();
    };
@@ -1502,7 +1510,7 @@ function renderXI(){
    ol.innerHTML=oh;
  }
  $("xiCount").textContent=xi.length+" / 11";
- $("xiOs").textContent=xi.filter(function(p){return p.os}).length+" / 4";
+ $("xiOs").textContent=(xi.filter(function(p){return p.os}).length+(ip&&ip.os?1:0))+" / 4";
  var v=$("xiValid");
  if(probs.length){v.className="valid";v.innerHTML="<b>Not a legal XI yet:</b> "+probs.join(" ")}
  else{v.className="valid ok";v.innerHTML="<b>Legal Playing XI.</b> Squad spend "+fmt(m.spent)+" · purse left "+fmt(m.purse)+" · "+m.squad.length+" players signed."}
@@ -1551,6 +1559,11 @@ function renderAllSquads(rows){
    b.onclick=function(){downloadSquadCard(b.dataset.code)};
  });
 }
+function fitCanvasText(ctx,text,maxW){
+ if(ctx.measureText(text).width<=maxW)return text;
+ while(text.length>4&&ctx.measureText(text+"…").width>maxW)text=text.slice(0,-1);
+ return text+"…";
+}
 function downloadSquadCard(code){
  var t=G.teams.filter(function(x){return x.code===code})[0];if(!t)return;
  var row=(G.teamRows||[]).filter(function(x){return x.code===code})[0];
@@ -1572,7 +1585,7 @@ function downloadSquadCard(code){
    var col=cols===1?0:Math.floor(i/perCol),rowI=i%perCol;
    var cx=col===0?56:620,cy=404+rowI*rowH,right=col===0?592:1144;
    x.textAlign="left";
-   x.fillText((i+1)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",cx,cy);
+   x.fillText(fitCanvasText(x,(i+1)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",right-cx-14),cx,cy);
    x.textAlign="right";x.fillStyle="#c7cedb";
    x.fillText(p.retained?(p.tradedIn?"Traded in":"Retained"):fmt(p.price),right,cy);
    x.fillStyle="#ffffff";
@@ -1622,13 +1635,13 @@ function downloadCard(){
    var col=i<xiPerCol?0:1,rowI=i%xiPerCol;
    var cx=col===0?56:620,cy=xiRowsY+rowI*rowH,right=col===0?592:1144;
    x.textAlign="left";x.fillStyle="#ffffff";
-   x.fillText((i+1)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",cx,cy);
+   x.fillText(fitCanvasText(x,(i+1)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",right-cx-14),cx,cy);
    x.textAlign="right";x.fillStyle="#c7cedb";x.fillText(tag(p),right,cy);x.fillStyle="#ffffff";
  });
  x.textAlign="left";
  if(imp){
    x.fillStyle="#8fb0fa";x.font="600 27px Archivo, sans-serif";
-   x.fillText("Impact Player: "+imp.name+" ("+imp.role+(imp.os?" · OS":"")+")",56,impY);
+   x.fillText(fitCanvasText(x,"Impact Player: "+imp.name+" ("+imp.role+(imp.os?" · OS":"")+")",1144-56-14-x.measureText(tag(imp)).width),56,impY);
    x.textAlign="right";x.fillStyle="#c7cedb";x.fillText(tag(imp),1144,impY);x.textAlign="left";
  }
  x.fillStyle="#8fb0fa";x.font="700 30px Archivo, sans-serif";x.fillText("REMAINING PLAYERS",56,remHeadY);
@@ -1637,7 +1650,7 @@ function downloadCard(){
    var col=remCols===1?0:Math.floor(i/remPerCol),rowI=i%remPerCol;
    var cx=col===0?56:620,cy=remY+rowI*rowH,right=col===0?592:1144;
    x.textAlign="left";x.fillStyle="#ffffff";
-   x.fillText((12+i)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",cx,cy);
+   x.fillText(fitCanvasText(x,(12+i)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",right-cx-14),cx,cy);
    x.textAlign="right";x.fillStyle="#c7cedb";x.fillText(tag(p),right,cy);x.fillStyle="#ffffff";
  });
  x.textAlign="left";
@@ -1664,7 +1677,7 @@ $("pauseBtn").onclick=function(){if(!G||G.online||G.over)return;G.paused=!G.paus
 $("endBtn").onclick=function(){if(!G)return;if(G.over){NAV.hold=null;showXI();return}if(!G.online){clearInterval(G.tickTimer);clearTimeout(G.botTimer);finishAuction()}};
 $("quitBtn").onclick=function(){if(G&&G.online)leaveRoom();else goHomeButton()};
 $("againBtn").onclick=function(){if(G&&G.online)leaveRoom();else leaveToMain({})};
-$("autoXiBtn").onclick=function(){if(G.spectator)return;ensureXiState();G.xiOrder=xiBattingSort(autoXI(me())).map(function(p){return p.id});if(G.xiImpact!=null&&G.xiOrder.indexOf(G.xiImpact)>=0)G.xiImpact=null;syncXiSel();renderXI();syncMyXI()};
+$("autoXiBtn").onclick=function(){if(G.spectator)return;ensureXiState();G.xiOrder=xiBattingSort(autoXI(me())).map(function(p){return p.id});if(G.xiImpact!=null&&G.xiOrder.indexOf(G.xiImpact)>=0)G.xiImpact=null;var aip=impactPlayer();if(aip&&aip.os&&selectedXI().filter(function(q){return q.os}).length>=4)G.xiImpact=null;syncXiSel();renderXI();syncMyXI()};
 $("cardBtn").onclick=downloadCard;
 $("copyBtn").onclick=function(){
  var txt=summaryText();
