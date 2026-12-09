@@ -206,6 +206,13 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .xi-card .tick{float:right;font-weight:700;color:var(--accent-text);font-size:12px}
 .xi-card.imp{border-color:var(--accent);border-style:dashed;background:var(--accent-tint)}
 .xi-impact{font-size:13px;margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--panel2);border:1px dashed var(--line)}
+.xi-order{margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 12px}
+.xi-order h4{margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.xi-orow{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.xi-orow:last-child{border-bottom:0}
+.xi-orow .no{font-weight:700;color:var(--accent-text);min-width:30px}
+.xi-orow small{color:var(--muted);margin-left:auto}
+.xi-orow.empty{color:var(--muted)}
 .xi-impact b{color:var(--accent-text)}
 .all-squads{margin-top:12px}
 .all-squads h3{font-size:17px;margin:0 0 4px}
@@ -493,6 +500,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
     </div>
     <div class="xi-grid">
       <div class="panel xi-list-panel">
+        <div class="xi-order" id="xiOrderPanel"><h4>Your Playing XI</h4><div id="xiOrderList"></div></div>
         <p class="xi-intro">Click players in the order you want them: the first click becomes No. 1, the second No. 2, and so on up to No. 11. Click a numbered player again to remove him — everyone after him moves up a place. Once your XI is full, clicking one more player makes him your Impact Player. You need exactly 11, at most 4 overseas, at least 1 wicket-keeper and at least 5 bowling options (bowlers + all-rounders).</p>
         <div class="xi-list" id="xiList"></div>
         <div class="xi-impact" id="xiImpact"></div>
@@ -1471,6 +1479,20 @@ function renderXI(){
  $("xiImpact").innerHTML=ip
    ?"<b>Impact Player:</b> "+esc(ip.name)+" ("+ip.role+") — click his card again to clear him, or click another player to replace him."
    :"<b>Impact Player:</b> none yet — once your XI is full, click one more player to pick him.";
+ var ol=$("xiOrderList");
+ if(ol){
+   var oh="";
+   for(var oi=0;oi<11;oi++){
+     var op=xi[oi];
+     oh+=op
+       ?'<div class="xi-orow"><span class="no">'+(oi+1)+'.</span><span>'+esc(op.name)+'</span><small>'+op.role+(op.os?" · OS":" · IND")+'</small></div>'
+       :'<div class="xi-orow empty"><span class="no">'+(oi+1)+'.</span><span>—</span></div>';
+   }
+   oh+=ip
+     ?'<div class="xi-orow imp"><span class="no">IMP</span><span>'+esc(ip.name)+'</span><small>'+ip.role+(ip.os?" · OS":" · IND")+' · Impact</small></div>'
+     :'<div class="xi-orow empty"><span class="no">IMP</span><span>Impact Player — not picked yet</span></div>';
+   ol.innerHTML=oh;
+ }
  $("xiCount").textContent=xi.length+" / 11";
  $("xiOs").textContent=xi.filter(function(p){return p.os}).length+" / 4";
  var v=$("xiValid");
