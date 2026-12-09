@@ -204,6 +204,16 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .xi-card small{color:var(--muted);font-weight:500;display:block;margin-top:1px;font-size:11.5px}
 .xi-card[aria-pressed=true]{border-color:var(--accent);background:var(--accent-tint)}
 .xi-card .tick{float:right;font-weight:700;color:var(--accent-text);font-size:12px}
+.xi-card.imp{border-color:var(--accent);border-style:dashed;background:var(--accent-tint)}
+.xi-impact{font-size:13px;margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--panel2);border:1px dashed var(--line)}
+.xi-impact b{color:var(--accent-text)}
+.all-squads{margin-top:12px}
+.all-squads h3{font-size:17px;margin:0 0 4px}
+.squad-block{border-top:1px solid var(--line);padding:10px 0}
+.squad-block:first-of-type{border-top:0}
+.asq-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;margin-bottom:4px}
+.asq-row{display:flex;justify-content:space-between;gap:8px;padding:4px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.asq-row span:last-child{color:var(--muted);white-space:nowrap}
 .meter{margin:8px 0}
 .meter label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:4px}
 .meter .bar{height:4px;background:var(--chip);border-radius:99px;overflow:hidden}
@@ -483,8 +493,9 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
     </div>
     <div class="xi-grid">
       <div class="panel xi-list-panel">
-        <p class="xi-intro">Tap players to pick your XI. You need exactly 11, at most 4 overseas, at least 1 wicket-keeper and at least 5 bowling options (bowlers + all-rounders).</p>
+        <p class="xi-intro">Click players in the order you want them: the first click becomes No. 1, the second No. 2, and so on up to No. 11. Click a numbered player again to remove him — everyone after him moves up a place. Once your XI is full, clicking one more player makes him your Impact Player. You need exactly 11, at most 4 overseas, at least 1 wicket-keeper and at least 5 bowling options (bowlers + all-rounders).</p>
         <div class="xi-list" id="xiList"></div>
+        <div class="xi-impact" id="xiImpact"></div>
         <div class="valid" id="xiValid"></div>
         <div class="sub-actions" style="justify-content:flex-start">
           <button id="autoXiBtn" type="button">Auto-pick best XI</button>
@@ -510,6 +521,10 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
           <div class="sold-list" id="xiSoldList"></div>
         </details>
       </div>
+    </div>
+    <div class="panel all-squads">
+      <h3>All squads</h3>
+      <div id="allSquads"></div>
     </div>
   </section>
 
@@ -739,7 +754,7 @@ function startAuction(extra){
  var humans={};humans[sel.team]={id:"solo",name:owner};
  G={mode:sel.mode,len:sel.len,myCode:sel.team,owner:owner,teams:teams,queue:queue,queueLen:queue.length,upcoming:null,idx:0,
     current:null,currentSet:"",bid:0,leader:null,timeLeft:15,paused:false,over:false,
-    feed:[],sold:[],unsold:[],botTimer:null,tickTimer:null,pendingRTM:null,xiSel:{},
+    feed:[],sold:[],unsold:[],botTimer:null,tickTimer:null,pendingRTM:null,xiSel:{},xiOrder:[],xiImpact:null,
     humans:humans,online:false,isHost:false,spectator:false,
     roomCode:null,passes:{},hammer:null,xiByTeam:{},tickCount:0,phase:"auction"};
  if(typeof trackStart==="function")trackStart(G.mode,G.len,G.myCode,"solo","solo:"+Date.now()+"-"+Math.random().toString(36).slice(2,8));
@@ -1351,7 +1366,69 @@ function xiProblems(xi){
  if(xi.filter(function(p){return p.role==="BOWL"||p.role==="AR"}).length<5)probs.push("You need at least 5 bowling options.");
  return probs;
 }
-function selectedXI(){return me().squad.filter(function(p){return G.xiSel[p.id]})}
+/* The XI is an ordered list of player ids in click order: G.xiOrder[0] is
+   No. 1, and so on. G.xiImpact holds one extra player id (or null). The
+   helpers below are DOM-free so the click rules can be tested headlessly. */
+function xiBattingSort(players){
+ var order={WK:0,BAT:1,AR:2,BOWL:3};
+ return players.slice().sort(function(a,b){return (order[a.role]-order[b.role])||(b.rating-a.rating)});
+}
+function xiOrderFromSel(squad,sel){
+ /* Migration from the old saved xiSel map: batting order (WK/BAT by
+    rating, then AR, then BOWL). */
+ var picked=squad.filter(function(p){return sel&&sel[p.id]});
+ return xiBattingSort(picked).map(function(p){return p.id}).slice(0,11);
+}
+function xiSanitiseOrder(squad,order){
+ var out=[],seen={};
+ (order||[]).forEach(function(id){
+   if(out.length>=11)return;
+   var p=squad.filter(function(q){return String(q.id)===String(id)})[0];
+   if(p&&!seen[p.id]){seen[p.id]=1;out.push(p.id)}
+ });
+ return out;
+}
+function xiApplyClick(order,impactId,id){
+ /* One click on a squad card. Clicking a numbered player removes him and
+    everyone after him renumbers up. Clicking the Impact Player clears
+    him. Clicking anyone else fills the next XI number while the XI has
+    room, otherwise he becomes (or replaces) the Impact Player. A player
+    can never be in the XI and the Impact Player at once. */
+ order=(order||[]).slice();
+ var i=order.indexOf(id);
+ if(i>=0){order.splice(i,1);return{order:order,impact:impactId}}
+ if(impactId===id)return{order:order,impact:null};
+ if(order.length<11){order.push(id);return{order:order,impact:impactId}}
+ return{order:order,impact:id};
+}
+function xiSelectedFrom(squad,order){
+ var out=[];
+ (order||[]).forEach(function(id){
+   var p=squad.filter(function(q){return String(q.id)===String(id)})[0];
+   if(p)out.push(p);
+ });
+ return out;
+}
+function syncXiSel(){
+ /* Keep the legacy xiSel map derived from xiOrder for any older reader. */
+ var s={};(G.xiOrder||[]).forEach(function(id){s[id]=1});G.xiSel=s;
+}
+function ensureXiState(){
+ var m=me();if(!m)return;
+ if(!Array.isArray(G.xiOrder))
+   G.xiOrder=(G.xiSel&&Object.keys(G.xiSel).length)?xiOrderFromSel(m.squad,G.xiSel):[];
+ G.xiOrder=xiSanitiseOrder(m.squad,G.xiOrder);
+ if(G.xiImpact!=null){
+   var ip=m.squad.filter(function(p){return String(p.id)===String(G.xiImpact)})[0];
+   G.xiImpact=(ip&&G.xiOrder.indexOf(ip.id)<0)?ip.id:null;
+ }
+ syncXiSel();
+}
+function selectedXI(){return xiSelectedFrom(me().squad,G.xiOrder)}
+function impactPlayer(){
+ if(!G||G.xiImpact==null)return null;
+ return me().squad.filter(function(p){return String(p.id)===String(G.xiImpact)})[0]||null;
+}
 function showXI(){
  $("setupScreen").classList.add("hidden");
  $("auctionScreen").classList.add("hidden");
@@ -1361,9 +1438,10 @@ function showXI(){
  $("xiTitle").textContent=G.spectator?me().code+" — Playing XI (spectating)":me().code+" — name your Playing XI";
  $("againBtn").textContent=G.online?"Leave room":"Play another auction";
  $("autoXiBtn").style.display=G.spectator?"none":"";
- if(!G.xiSel||!Object.keys(G.xiSel).length){
-   G.xiSel={};
-   autoXI(me()).forEach(function(p){G.xiSel[p.id]=1});
+ ensureXiState();
+ if(!G.xiOrder.length){
+   G.xiOrder=xiBattingSort(autoXI(me())).map(function(p){return p.id});
+   syncXiSel();
  }
  renderXI();
  syncMyXI();
@@ -1374,15 +1452,25 @@ function syncMyXI(){
  /* XI picks are local to each owner; the server room holds the final squads. */
 }
 function renderXI(){
+ ensureXiState();
  var m=me(),xi=selectedXI(),probs=xiProblems(xi),r=rateXI(xi.length?xi:autoXI(m),m);
  var order={WK:0,BAT:1,AR:2,BOWL:3};
  $("xiList").innerHTML=m.squad.slice().sort(function(a,b){return order[a.role]-order[b.role]||b.rating-a.rating}).map(function(p){
-   var on=!!G.xiSel[p.id];
-   return '<button type="button" class="xi-card" data-id="'+esc(String(p.id))+'" aria-pressed="'+on+'"'+(G.spectator?" disabled":"")+'><span class="tick">'+(on?"✓ XI":"")+'</span><span class="nm">'+esc(p.name)+'</span><small>'+p.role+(p.os?" · OS":" · IND")+' · '+p.rating+' · '+(p.retained?(p.tradedIn?"Traded in":"Retained"):fmt(p.price))+'</small></button>';
+   var pos=G.xiOrder.indexOf(p.id),imp=G.xiImpact===p.id;
+   var badge=pos>=0?("No. "+(pos+1)):(imp?"IMP":"");
+   return '<button type="button" class="xi-card'+(imp?" imp":"")+'" data-id="'+esc(String(p.id))+'" aria-pressed="'+(pos>=0)+'"'+(G.spectator?" disabled":"")+'><span class="tick">'+badge+'</span><span class="nm">'+esc(p.name)+'</span><small>'+p.role+(p.os?" · OS":" · IND")+' · '+p.rating+' · '+(p.retained?(p.tradedIn?"Traded in":"Retained"):fmt(p.price))+'</small></button>';
  }).join("");
  document.querySelectorAll("#xiList .xi-card").forEach(function(b){
-   b.onclick=function(){var id=b.dataset.id;if(G.xiSel[id])delete G.xiSel[id];else G.xiSel[id]=1;renderXI();syncMyXI()};
+   b.onclick=function(){
+     var p=m.squad.filter(function(q){return String(q.id)===b.dataset.id})[0];if(!p)return;
+     var res=xiApplyClick(G.xiOrder,G.xiImpact,p.id);
+     G.xiOrder=res.order;G.xiImpact=res.impact;syncXiSel();renderXI();syncMyXI();
+   };
  });
+ var ip=impactPlayer();
+ $("xiImpact").innerHTML=ip
+   ?"<b>Impact Player:</b> "+esc(ip.name)+" ("+ip.role+") — click his card again to clear him, or click another player to replace him."
+   :"<b>Impact Player:</b> none yet — once your XI is full, click one more player to pick him.";
  $("xiCount").textContent=xi.length+" / 11";
  $("xiOs").textContent=xi.filter(function(p){return p.os}).length+" / 4";
  var v=$("xiValid");
@@ -1409,17 +1497,70 @@ function renderXI(){
    return '<div class="lrow'+(row.code===G.myCode&&!G.spectator?" me":"")+'"><span>'+(i+1)+'</span><span><span class="dot" style="background:'+row.color+'"></span>'+row.code+(isHuman(row.code)?" · "+esc(ownerLabel(row.code)):"")+' · grade '+row.rating.grade+' · spent '+fmt(row.spent)+'</span><b>'+row.rating.overall+'</b></div>';
  }).join("");
  G.finalRating=r;G.finalXI=xi;G.finalRank=rows.findIndex(function(x){return x.code===G.myCode})+1;
+ G.teamRows=rows;
+ renderAllSquads(rows);
  var sold=soldEntries();
  $("xiSoldSummary").textContent="Players sold · "+sold.length;
  $("xiSoldList").innerHTML=soldListHTML(sold,false);
  saveSoloSession();
 }
+function renderAllSquads(rows){
+ var byCode={};(rows||[]).forEach(function(row){byCode[row.code]=row});
+ $("allSquads").innerHTML=G.teams.map(function(t){
+   var row=byCode[t.code];
+   var head='<div class="asq-head"><span><span class="dot" style="background:'+t.color+'"></span><b>'+t.code+'</b>'
+     +(isHuman(t.code)?" · "+esc(ownerLabel(t.code)):"")
+     +" · grade "+(row?row.rating.grade:"–")+" · spent "+fmt(t.spent)+" · purse left "+fmt(t.purse)+" · "+t.squad.length+" players</span>"
+     +'<button type="button" class="asq-dl" data-code="'+t.code+'">Download squad</button></div>';
+   var list=t.squad.map(function(p,i){
+     return '<div class="asq-row"><span>'+(i+1)+". "+esc(p.name)+'</span><span>'+p.role+(p.os?" · OS":" · IND")+" · "+(p.retained?(p.tradedIn?"Traded in":"Retained"):fmt(p.price))+"</span></div>";
+   }).join("");
+   return '<div class="squad-block">'+head+list+"</div>";
+ }).join("");
+ document.querySelectorAll("#allSquads .asq-dl").forEach(function(b){
+   b.onclick=function(){downloadSquadCard(b.dataset.code)};
+ });
+}
+function downloadSquadCard(code){
+ var t=G.teams.filter(function(x){return x.code===code})[0];if(!t)return;
+ var row=(G.teamRows||[]).filter(function(x){return x.code===code})[0];
+ var r=row?row.rating:rateXI(autoXI(t),t);
+ var n=t.squad.length,cols=n>14?2:1,perCol=Math.max(1,Math.ceil(n/cols));
+ var W=1200,rowH=40,H=404+perCol*rowH+28;
+ var c=document.createElement("canvas");c.width=W;c.height=H;
+ var x=c.getContext("2d");
+ x.fillStyle="#0a0f1c";x.fillRect(0,0,W,H);
+ x.fillStyle="#2563eb";x.fillRect(0,0,W,14);
+ x.fillStyle="#8fb0fa";x.font="700 44px Archivo, sans-serif";x.fillText("IPL AUCTION ARENA",56,84);
+ x.fillStyle="#ffffff";x.font="700 92px Archivo, sans-serif";x.fillText(t.code+"  ·  Grade "+r.grade,56,186);
+ x.font="600 34px Archivo, sans-serif";x.fillStyle="#c7cedb";
+ x.fillText((G.mode==="mini"?"Mini Auction 2027":"Mega Auction")+" · Rating "+r.overall+"/100",56,240);
+ x.fillText("Spent "+fmt(t.spent)+" · Purse left "+fmt(t.purse)+" · "+n+" players",56,290);
+ x.fillStyle="#8fb0fa";x.font="700 30px Archivo, sans-serif";x.fillText("FULL SQUAD",56,356);
+ x.fillStyle="#ffffff";x.font="500 27px Archivo, sans-serif";
+ t.squad.forEach(function(p,i){
+   var col=cols===1?0:Math.floor(i/perCol),rowI=i%perCol;
+   var cx=col===0?56:620,cy=404+rowI*rowH,right=col===0?592:1144;
+   x.textAlign="left";
+   x.fillText((i+1)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",cx,cy);
+   x.textAlign="right";x.fillStyle="#c7cedb";
+   x.fillText(p.retained?(p.tradedIn?"Traded in":"Retained"):fmt(p.price),right,cy);
+   x.fillStyle="#ffffff";
+ });
+ x.textAlign="left";
+ var a=document.createElement("a");
+ a.download="auction-arena-"+t.code.toLowerCase()+"-squad.png";
+ a.href=c.toDataURL("image/png");a.click();
+ toast("Squad card downloaded.");
+}
 function summaryText(){
  var m=me(),xi=G.finalXI&&G.finalXI.length?G.finalXI:autoXI(m),r=G.finalRating||rateXI(xi,m);
+ var imp=impactPlayer();
  return "IPL Auction Arena — "+m.code+" ("+(G.mode==="mini"?"Mini Auction 2027":"Mega Auction")+")\n"+
   "Grade "+r.grade+" · Squad rating "+r.overall+"/100 · Ranked #"+(G.finalRank||"–")+" of 10\n"+
   "Spent "+fmt(m.spent)+" · Purse left "+fmt(m.purse)+"\nPlaying XI: "+
-  xi.map(function(p){return p.name}).join(", ");
+  xi.map(function(p,i){return (i+1)+". "+p.name}).join(", ")+
+  (imp?"\nImpact Player: "+imp.name+" ("+imp.role+")":"");
 }
 function downloadCard(){
  var m=me(),xi=G.finalXI&&G.finalXI.length===11?G.finalXI:autoXI(m),r=rateXI(xi,m);
@@ -1439,6 +1580,8 @@ function downloadCard(){
    var col=i<6?56:620,row=404+(i%6)*38;
    x.fillText((i+1)+". "+p.name+" ("+p.role+")",col,row);
  });
+ var imp=impactPlayer();
+ if(imp){x.fillStyle="#8fb0fa";x.font="600 26px Archivo, sans-serif";x.fillText("Impact Player: "+imp.name+" ("+imp.role+")",620,592)}
  var a=document.createElement("a");
  a.download="auction-arena-"+m.code.toLowerCase()+"-result.png";
  a.href=c.toDataURL("image/png");a.click();
@@ -1462,7 +1605,7 @@ $("pauseBtn").onclick=function(){if(!G||G.online||G.over)return;G.paused=!G.paus
 $("endBtn").onclick=function(){if(!G)return;if(G.over){NAV.hold=null;showXI();return}if(!G.online){clearInterval(G.tickTimer);clearTimeout(G.botTimer);finishAuction()}};
 $("quitBtn").onclick=function(){if(G&&G.online)leaveRoom();else goHomeButton()};
 $("againBtn").onclick=function(){if(G&&G.online)leaveRoom();else leaveToMain({})};
-$("autoXiBtn").onclick=function(){if(G.spectator)return;G.xiSel={};autoXI(me()).forEach(function(p){G.xiSel[p.id]=1});renderXI();syncMyXI()};
+$("autoXiBtn").onclick=function(){if(G.spectator)return;ensureXiState();G.xiOrder=xiBattingSort(autoXI(me())).map(function(p){return p.id});if(G.xiImpact!=null&&G.xiOrder.indexOf(G.xiImpact)>=0)G.xiImpact=null;syncXiSel();renderXI();syncMyXI()};
 $("cardBtn").onclick=downloadCard;
 $("copyBtn").onclick=function(){
  var txt=summaryText();
@@ -2029,11 +2172,13 @@ function applyState(state){
      pendingRTM={player:current,winner:null,price:bid,formerCode:rtm.franchise,deadline:serverDeadlineMs(rtm.deadline)};
  }
  var prevXiSel=G&&G.online&&G.xiSel?G.xiSel:{};
+ var prevXiOrder=G&&G.online&&Array.isArray(G.xiOrder)?G.xiOrder:null;
+ var prevXiImpact=G&&G.online?G.xiImpact:null;
  G={mode:NET.mode,len:NET.len,myCode:myCode,owner:NET.name||"Guest",teams:teams,queue:[],queueLen:queue.length,
    upcoming:queue.slice(Math.max(0,idx+1),idx+6),idx:Math.max(0,idx),current:current,currentSet:currentSet,
    bid:bid,leader:null,timeLeft:(function(){var d=serverDeadlineMs((rtm&&rtm.deadline)||(lot&&lot.deadline));return d?Math.max(0,(d-Date.now())/1000):0})(),paused:false,over:status==="finished",
    feed:(state.log||[]).slice().reverse().map(function(e){return esc(String(e&&e.text||""))}),
-   sold:[],unsold:[],botTimer:null,tickTimer:null,pendingRTM:pendingRTM,xiSel:prevXiSel,
+   sold:[],unsold:[],botTimer:null,tickTimer:null,pendingRTM:pendingRTM,xiSel:prevXiSel,xiOrder:prevXiOrder,xiImpact:prevXiImpact,
    humans:humans,online:true,isHost:NET.isHost,spectator:!NET.myTeam,roomCode:NET.code,
    passes:{},hammer:null,xiByTeam:{},tickCount:0,phase:status==="finished"?"xi":status==="live"?"auction":"lobby"};
  G.leader=leaderCode?teamByCode(leaderCode)||null:null;
@@ -2516,7 +2661,7 @@ function saveSoloSession(force){
        feed:(G.feed||[]).slice(0,60),
        sold:(G.sold||[]).map(function(s){return[s.player.id,s.team,s.price,s.rtm?1:0]}),
        unsold:(G.unsold||[]).map(function(p){return p.id}),
-       pendingRTM:pend,xiSel:G.xiSel||{},humans:G.humans||{},
+       pendingRTM:pend,xiSel:G.xiSel||{},xiOrder:Array.isArray(G.xiOrder)?G.xiOrder.slice():null,xiImpact:G.xiImpact!=null?G.xiImpact:null,humans:G.humans||{},
        hammer:!!G.hammer
      }});
  }catch(e){}
@@ -2569,6 +2714,7 @@ function restoreSoloSession(saved){
    feed:Array.isArray(g.feed)?g.feed:[],sold:sold,
    unsold:(g.unsold||[]).map(function(id){return playerById(id)}).filter(Boolean),
    botTimer:null,tickTimer:null,pendingRTM:null,xiSel:g.xiSel||{},
+   xiOrder:Array.isArray(g.xiOrder)?g.xiOrder.slice():null,xiImpact:g.xiImpact!=null?g.xiImpact:null,
    humans:g.humans||{},online:false,isHost:false,spectator:false,
    roomCode:null,passes:{},hammer:g.hammer?{big:"",text:""}:null,
    xiByTeam:{},tickCount:0,phase:phase,navPaused:false};
