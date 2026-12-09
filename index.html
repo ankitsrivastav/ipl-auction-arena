@@ -41,7 +41,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 h1,h2,h3{font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0}
 .panel h2{font-size:20px}
 .wrap{max-width:1240px;margin:0 auto;padding:8px 16px 26px}
-.appbar{position:sticky;top:0;z-index:30;display:flex;justify-content:flex-end;padding:4px 0 8px;background:var(--bg)}
+.theme-toggle{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:40;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;color:var(--muted)}
+.theme-toggle:hover{color:var(--ink)}
+.theme-toggle svg{display:block}
+.theme-toggle .icon-moon{display:none}
+[data-theme="light"] .theme-toggle .icon-sun{display:none}
+[data-theme="light"] .theme-toggle .icon-moon{display:block}
+.lobby-panel>div:first-child{padding-right:44px}
 .hero{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 20px;margin-bottom:12px}
 .hero-copy h1{font-size:30px}
 .hero-copy h1 span{color:var(--accent-text)}
@@ -114,9 +120,9 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .timer-control .timer-seg button{flex:0 0 auto;min-width:52px}
 .timer-note{color:var(--muted);font-size:12.5px;font-weight:500}
 .timer-readonly{color:var(--muted);font-size:13px;font-weight:600}
-.banner{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600;margin-bottom:8px;font-size:13.5px}
+.banner{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 56px 10px 12px;font-weight:600;margin-bottom:8px;font-size:13.5px}
 /* shared screen chrome */
-.topbar{position:sticky;top:56px;z-index:20;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0 10px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 48px 10px 0}
 .topbar h2{font-size:22px}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-weight:500;font-size:12.5px;color:var(--muted)}
@@ -151,7 +157,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .hammer .big{font-size:44px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .hammer p{margin:4px 0;font-size:16px;font-weight:600;color:#c7cedb}
 .side h3{font-size:17px;margin-bottom:8px}
-#teamTable,#upNextWrap,.squad-list,.feed{max-height:calc(100dvh - 271px);overflow:auto}
+#teamTable,#upNextWrap,#soldWrap,.squad-list,.feed{max-height:calc(100dvh - 271px);overflow:auto}
 .trow{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:6px 5px;border-bottom:1px solid var(--line);font-size:12.5px}
 .trow:last-child{border-bottom:0}
 .trow .nm{font-weight:700}
@@ -169,6 +175,16 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .upnext{font-size:13px;color:var(--muted)}
 .upnext p{margin:0;padding:6px 2px;border-bottom:1px solid var(--line)}
 .upnext b{color:var(--ink)}
+.tabs-3 .tab{flex:1 1 auto;padding:0 6px;font-size:13px}
+.sold-head{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:2px 5px 6px}
+.sold-head-unsold{margin-top:12px}
+.sold-empty{color:var(--muted);margin:0;padding:2px 5px;font-size:13px}
+.sold-base{color:var(--muted);font-weight:500;text-align:right;font-size:11.5px;white-space:nowrap}
+.sold-details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.sold-details summary{cursor:pointer;list-style:none;font-weight:600;font-size:14px}
+.sold-details summary::-webkit-details-marker{display:none}
+.sold-details summary::after{content:"▾";float:right;color:var(--muted);font-weight:700}
+.sold-details .sold-list{max-height:320px;overflow:auto;margin-top:8px}
 /* modal */
 .overlay{position:fixed;inset:0;background:rgba(7,12,24,.66);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-width:440px;width:100%;padding:22px;text-align:center}
@@ -214,7 +230,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 @media (max-width:1020px){
   .auction-grid{grid-template-columns:1fr 1fr}
   .lot{grid-column:1/-1;order:-1}
-  #teamTable,#upNextWrap,.squad-list,.feed{max-height:300px}
+  #teamTable,#upNextWrap,#soldWrap,.squad-list,.feed{max-height:300px}
 }
 @media (max-width:900px){
   #setupScreen{grid-template-columns:1fr;grid-template-areas:"setup" "online" "how"}
@@ -240,7 +256,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
   .pill{font-size:11.5px;padding:4px 8px}
   .lot{padding:13px}
   .sub-actions{display:grid;grid-template-columns:1fr 1fr}
-  #teamTable,#upNextWrap,.squad-list,.feed{max-height:264px}
+  #teamTable,#upNextWrap,#soldWrap,.squad-list,.feed{max-height:264px}
   .xi-grid{grid-template-columns:1fr;grid-template-areas:"grade" "list" "board"}
   .xi-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}
   .grade{font-size:42px}
@@ -252,17 +268,12 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 </style>
 </head>
 <body>
-\1<div class="appbar"><button type="button" id="themeToggle">Light theme</button></div>
+<button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle theme"><svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   <script>
   (function(){var b=document.getElementById("themeToggle");
-   function paint(){var dark=document.documentElement.getAttribute("data-theme")!=="light";
-    b.textContent=dark?"Light theme":"Dark theme";
-    b.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme")}
    b.onclick=function(){var next=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";
     document.documentElement.setAttribute("data-theme",next);
-    try{localStorage.setItem("ipl-arena-theme",next)}catch(e){}
-    paint()};
-   paint()})();
+    try{localStorage.setItem("ipl-arena-theme",next)}catch(e){}}})();
   </script>
   <div class="hero">
     <div class="hero-copy">
@@ -415,12 +426,14 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
     <div id="liveTimerControl" class="timer-control hidden"></div>
     <div class="auction-grid">
       <div class="panel side">
-        <div class="tabs" role="tablist" aria-label="Franchises and upcoming lots">
+        <div class="tabs tabs-3" role="tablist" aria-label="Franchises, upcoming lots and sold players">
           <button type="button" class="tab active" data-tab-target="teamTable" role="tab" aria-selected="true">Franchises</button>
           <button type="button" class="tab" data-tab-target="upNextWrap" role="tab" aria-selected="false">Coming up</button>
+          <button type="button" class="tab" id="soldTab" data-tab-target="soldWrap" role="tab" aria-selected="false">Sold · 0</button>
         </div>
         <div id="teamTable" class="tab-pane active"></div>
         <div id="upNextWrap" class="tab-pane"><div class="upnext" id="upNext"></div></div>
+        <div id="soldWrap" class="tab-pane"><div class="sold-list" id="soldList"></div></div>
       </div>
       <div class="panel lot" id="lotPanel">
         <div class="lot-set" id="lotSet">Set</div>
@@ -487,6 +500,10 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
       <div class="panel side xi-board">
         <h3>All franchises ranked</h3>
         <div class="lb" id="leaderboard"></div>
+        <details class="sold-details">
+          <summary id="xiSoldSummary">Players sold · 0</summary>
+          <div class="sold-list" id="xiSoldList"></div>
+        </details>
       </div>
     </div>
   </section>
@@ -854,6 +871,7 @@ function resolveLot(fastForward){
  if(!G.leader){ /* unsold */
    G.unsold.push(p);
    addFeed("<b>"+esc(p.name)+"</b> unsold at base "+fmt(p.base)+".");
+   renderAuction();
    showHammer("UNSOLD",p.name+" · base "+fmt(p.base));
    advance(fastForward?0:1100);return;
  }
@@ -948,6 +966,59 @@ function simulate(n){
 </script>
 <script>
 "use strict";
+/* ---------- sold / unsold list (presentation only, read from squad state) ---------- */
+function soldEntries(){
+ if(!G)return[];
+ var entries=[];
+ G.teams.forEach(function(t){
+   t.squad.forEach(function(p){
+     if(!p.retained&&p.price>0)entries.push({player:p,team:t.code,color:t.color,price:p.price});
+   });
+ });
+ if(G.sold&&G.sold.length){
+   /* solo: sale order is known — most recent first */
+   var order={};
+   G.sold.forEach(function(s,i){order[s.player.id]=i});
+   entries.sort(function(a,b){
+     var oa=order[a.player.id],ob=order[b.player.id];
+     if(oa!==undefined&&ob!==undefined)return ob-oa;
+     if(oa!==undefined)return 1; /* accelerated-round signings came after the lots */
+     if(ob!==undefined)return -1;
+     return b.price-a.price;
+   });
+ }else{
+   /* rooms carry no sale order in client state — highest price first */
+   entries.sort(function(a,b){return b.price-a.price||String(a.player.name).localeCompare(String(b.player.name))});
+ }
+ return entries;
+}
+function unsoldPlayers(){
+ if(!G||G.online||!G.unsold||!G.unsold.length)return[];
+ var inSquad={};
+ G.teams.forEach(function(t){t.squad.forEach(function(p){inSquad[p.id]=1})});
+ return G.unsold.filter(function(p){return !inSquad[p.id]}).slice().reverse();
+}
+function soldListHTML(entries,showHead){
+ var html="";
+ if(showHead)html+='<div class="sold-head">Sold · '+entries.length+(entries.length?" · "+(G.sold&&G.sold.length?"most recent first":"highest price first"):"")+"</div>";
+ if(!entries.length)html+='<p class="sold-empty">No players sold yet.</p>';
+ else html+=entries.map(function(e){
+   return '<div class="trow"><span class="dot" style="background:'+e.color+';margin:0"></span><span><span class="nm">'+esc(e.player.name)+'</span><small>'+esc(ROLE_NAME[e.player.role]||e.player.role||"")+" · "+e.team+(e.player.rtm?" · RTM":"")+(e.player.accelerated?" · accelerated round":"")+'</small></span><span class="purse">'+fmt(e.price)+"</span></div>";
+ }).join("");
+ var unsold=unsoldPlayers();
+ if(unsold.length){
+   html+='<div class="sold-head sold-head-unsold">Unsold · '+unsold.length+"</div>"+unsold.map(function(p){
+     return '<div class="trow"><span></span><span><span class="nm">'+esc(p.name)+'</span><small>'+esc(ROLE_NAME[p.role]||p.role||"")+'</small></span><span class="sold-base">base '+fmt(p.base)+"</span></div>";
+   }).join("");
+ }
+ return html;
+}
+function renderSold(){
+ if(!G)return;
+ var entries=soldEntries();
+ var tab=$("soldTab");if(tab)tab.textContent="Sold · "+entries.length;
+ var list=$("soldList");if(list)list.innerHTML=soldListHTML(entries,true);
+}
 function renderAuction(){
  if(!G)return;
  var p=G.current,m=me();
@@ -998,6 +1069,7 @@ function renderAuction(){
  $("mySquad").innerHTML=m.squad.length?m.squad.slice().sort(function(a,b){return order[a.role]-order[b.role]||b.rating-a.rating}).map(function(pl){
    return '<div class="srow"><span><b>'+esc(pl.name)+'</b> <span class="tag">'+pl.role+(pl.os?" · OS":"")+'</span></span><span>'+(pl.retained?(pl.tradedIn?"Traded in":"Retained"):fmt(pl.price))+'</span></div>';
  }).join(""):'<p style="color:var(--muted);margin:0">No players yet — win your first lot.</p>';
+ renderSold();
 }
 
 /* ---------- finish + accelerated round ---------- */
@@ -1142,6 +1214,9 @@ function renderXI(){
    return '<div class="lrow'+(row.code===G.myCode&&!G.spectator?" me":"")+'"><span>'+(i+1)+'</span><span><span class="dot" style="background:'+row.color+'"></span>'+row.code+(isHuman(row.code)?" · "+esc(ownerLabel(row.code)):"")+' · grade '+row.rating.grade+' · spent '+fmt(row.spent)+'</span><b>'+row.rating.overall+'</b></div>';
  }).join("");
  G.finalRating=r;G.finalXI=xi;G.finalRank=rows.findIndex(function(x){return x.code===G.myCode})+1;
+ var sold=soldEntries();
+ $("xiSoldSummary").textContent="Players sold · "+sold.length;
+ $("xiSoldList").innerHTML=soldListHTML(sold,false);
 }
 function summaryText(){
  var m=me(),xi=G.finalXI&&G.finalXI.length?G.finalXI:autoXI(m),r=G.finalRating||rateXI(xi,m);
