@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL Auction Arena — Stats</title>
+<style>
+  :root{--bg:#0b1020;--card:#141a2e;--line:#232b45;--text:#eef1f8;--muted:#9aa5c0;--accent:#f5b301;--good:#2fbf71;--bad:#e5534b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 16px 40px}
+  .wrap{max-width:880px;margin:0 auto}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:20px;letter-spacing:.4px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+  button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card .num{font-size:28px;font-weight:700;line-height:1.1}
+  .card .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+  h2{font-size:14px;margin-bottom:10px;color:var(--text)}
+  .row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row b{font-weight:600}
+  .bar{height:6px;background:var(--line);border-radius:3px;margin:2px 0 8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;color:var(--text)}
+  th{color:var(--muted);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.5px}
+  .err{color:var(--bad);font-size:14px}
+  .empty{color:var(--muted);font-size:14px;padding:16px 0}
+  footer{color:var(--muted);font-size:12px;margin-top:18px;text-align:center}
+  a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>IPL AUCTION ARENA <span>· STATS</span></h1>
+    <button id="refresh">↻ Refresh</button>
+  </header>
+  <p class="sub" id="status">Loading…</p>
+
+  <div class="grid">
+    <div class="card"><div class="num" id="starts">–</div><div class="lbl">Games started</div></div>
+    <div class="card"><div class="num" id="finishes">–</div><div class="lbl">Games finished</div></div>
+    <div class="card"><div class="num" id="rate">–</div><div class="lbl">Finish rate</div></div>
+    <div class="card"><div class="num" id="today">–</div><div class="lbl">Started today</div></div>
+  </div>
+
+  <div class="cols">
+    <div class="card"><h2>How they play</h2><div id="modes"></div></div>
+    <div class="card"><h2>Solo vs rooms</h2><div id="rooms"></div></div>
+    <div class="card"><h2>Most-picked franchises</h2><div id="franchises"></div></div>
+    <div class="card"><h2>Squad grades (finished games)</h2><div id="grades"></div></div>
+    <div class="card"><h2>Games per day (last 14 days)</h2><div id="days"></div></div>
+    <div class="card"><h2>Latest activity</h2><div id="latest"></div></div>
+  </div>
+
+  <footer>Anonymous play stats only — no names or personal data are collected. · <a href="/">Back to the game</a></footer>
+</div>
+
+<script>
+const SUPABASE_URL = "https://wzersvxdgajupvxfoqxq.supabase.co";
+const KEY = "sb_publishable_RciM53qtlKXyo5mrOv7eWA_FORf13AY";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function countBy(rows,key){const m=new Map();for(const r of rows){const k=r[key]||"—";m.set(k,(m.get(k)||0)+1)}return [...m.entries()].sort((a,b)=>b[1]-a[1])}
+function bars(el,entries,max){el.innerHTML=entries.length?entries.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${v}</b></div><div class="bar"><i style="width:${Math.max(4,Math.round(v/max*100))}%"></i></div>`).join(""):'<p class="empty">No data yet.</p>'}
+
+async function load(){
+  const status=document.getElementById("status");
+  status.textContent="Loading…";
+  try{
+    const res=await fetch(`${SUPABASE_URL}/rest/v1/game_events?select=event,mode,length,franchise,room,grade,created_at&order=created_at.desc&limit=10000`,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const rows=await res.json();
+    render(rows);
+    status.textContent="Updated "+new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST · auto-refreshes every 60s";
+  }catch(e){
+    status.innerHTML='<span class="err">Could not load stats ('+esc(e.message)+'). Try Refresh.</span>';
+  }
+}
+
+function render(rows){
+  const starts=rows.filter(r=>r.event==="start");
+  const finishes=rows.filter(r=>r.event==="finish");
+  document.getElementById("starts").textContent=starts.length;
+  document.getElementById("finishes").textContent=finishes.length;
+  document.getElementById("rate").textContent=starts.length?Math.round(finishes.length/starts.length*100)+"%":"–";
+  const todayStr=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+  document.getElementById("today").textContent=starts.filter(r=>(r.created_at||"").startsWith(todayStr)).length;
+
+  const modeEntries=countBy(starts,"mode");
+  bars(document.getElementById("modes"),modeEntries,Math.max(1,...modeEntries.map(e=>e[1])));
+  const roomEntries=countBy(starts,"room").map(([k,v])=>[{solo:"Solo",host:"Room — host",guest:"Room — guest",spectator:"Spectator"}[k]||k,v]);
+  bars(document.getElementById("rooms"),roomEntries,Math.max(1,...roomEntries.map(e=>e[1])));
+  const frEntries=countBy(starts.filter(r=>r.franchise),"franchise").slice(0,10);
+  bars(document.getElementById("franchises"),frEntries,Math.max(1,...frEntries.map(e=>e[1])));
+  const grEntries=countBy(finishes.filter(r=>r.grade),"grade");
+  bars(document.getElementById("grades"),grEntries,Math.max(1,...grEntries.map(e=>e[1])));
+
+  const dayMap=new Map();
+  for(const r of starts){const d=(r.created_at||"").slice(0,10);if(d)dayMap.set(d,(dayMap.get(d)||0)+1)}
+  const days=[...dayMap.entries()].sort((a,b)=>a[0]<b[0]?1:-1).slice(0,14).map(([d,v])=>[new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"}),v]);
+  bars(document.getElementById("days"),days,Math.max(1,...days.map(e=>e[1])));
+
+  const latest=rows.slice(0,15);
+  document.getElementById("latest").innerHTML=latest.length?`<table><tr><th>When</th><th>Event</th><th>Mode</th><th>Team</th><th>Room</th></tr>${latest.map(r=>`<tr><td>${esc(new Date(r.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}</td><td>${esc(r.event)}</td><td>${esc(r.mode||"—")}</td><td>${esc(r.franchise||"—")}</td><td>${esc(r.room||"—")}</td></tr>`).join("")}</table>`:'<p class="empty">No games recorded yet — stats appear here as people play.</p>';
+}
+
+document.getElementById("refresh").addEventListener("click",load);
+load();
+setInterval(load,60000);
+</script>
+</body>
+</html>
