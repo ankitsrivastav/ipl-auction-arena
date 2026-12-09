@@ -213,6 +213,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .xi-orow .no{font-weight:700;color:var(--accent-text);min-width:30px}
 .xi-orow small{color:var(--muted);margin-left:auto}
 .xi-orow.empty{color:var(--muted)}
+.xi-sub{margin:10px 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .xi-impact b{color:var(--accent-text)}
 .all-squads{margin-top:12px}
 .all-squads h3{font-size:17px;margin:0 0 4px}
@@ -1481,16 +1482,23 @@ function renderXI(){
    :"<b>Impact Player:</b> none yet — once your XI is full, click one more player to pick him.";
  var ol=$("xiOrderList");
  if(ol){
+   var acq=function(p){return p.retained?(p.tradedIn?"Traded in":"Retained"):fmt(p.price)};
    var oh="";
    for(var oi=0;oi<11;oi++){
      var op=xi[oi];
      oh+=op
-       ?'<div class="xi-orow"><span class="no">'+(oi+1)+'.</span><span>'+esc(op.name)+'</span><small>'+op.role+(op.os?" · OS":" · IND")+'</small></div>'
+       ?'<div class="xi-orow"><span class="no">'+(oi+1)+'.</span><span>'+esc(op.name)+'</span><small>'+op.role+(op.os?" · OS":" · IND")+' · '+acq(op)+'</small></div>'
        :'<div class="xi-orow empty"><span class="no">'+(oi+1)+'.</span><span>—</span></div>';
    }
    oh+=ip
-     ?'<div class="xi-orow imp"><span class="no">IMP</span><span>'+esc(ip.name)+'</span><small>'+ip.role+(ip.os?" · OS":" · IND")+' · Impact</small></div>'
+     ?'<div class="xi-orow imp"><span class="no">IMP</span><span>'+esc(ip.name)+'</span><small>'+ip.role+(ip.os?" · OS":" · IND")+' · '+acq(ip)+' · Impact</small></div>'
      :'<div class="xi-orow empty"><span class="no">IMP</span><span>Impact Player — not picked yet</span></div>';
+   var rest=m.squad.filter(function(p){return G.xiOrder.indexOf(p.id)<0&&p!==ip});
+   rest.sort(function(a,b){return order[a.role]-order[b.role]||b.rating-a.rating});
+   oh+='<div class="xi-sub">Remaining players · '+rest.length+'</div>';
+   oh+=rest.length?rest.map(function(p){
+     return '<div class="xi-orow"><span class="no">·</span><span>'+esc(p.name)+'</span><small>'+p.role+(p.os?" · OS":" · IND")+' · '+acq(p)+'</small></div>';
+   }).join(""):'<div class="xi-orow empty"><span class="no">·</span><span>None — the whole squad is in the XI.</span></div>';
    ol.innerHTML=oh;
  }
  $("xiCount").textContent=xi.length+" / 11";
