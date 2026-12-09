@@ -283,7 +283,7 @@ select{min-height:38px;border-radius:9px;border:1px solid var(--line);background
         <ul class="rules">
           <li><b>Bid against 9 AI owners</b>, each with its own style — star-chasers, value hunters and purse-hoarders.</li>
           <li>The <b>timer resets on every bid</b>, just like the real auction. Pass, fast-forward a lot, or simulate 10 lots when you want pace.</li>
-          <li><b>Mini Auction 2027:</b> real retained squads (184 players, trades already applied), real remaining purses and open slots — 66 slots in all, 25 of them overseas. Lots come from the official 282-player list in set order, and a franchise stops buying once its slots (or overseas slots) are filled.</li>
+          <li><b>Mini Auction 2027:</b> real retained squads (184 players, trades already applied), real remaining purses and open slots — 66 slots in all, 25 of them overseas. Lots come from the official 282-player list — sets in official order, players drawn randomly within each set — and a franchise stops buying once its slots (or overseas slots) are filled.</li>
           <li><b>Mega squad rules:</b> build to at least 15 players, max 18, max 8 overseas. You must keep enough purse to fill your squad.</li>
           <li><b>Mega mode RTM:</b> every franchise holds 2 Right-to-Match cards. When your former player is sold to someone else, you can match the price and take him back.</li>
           <li>After the lots, an <b>accelerated round</b> fills any squad below the minimum (18 in Mini, 15 in Mega) at base price.</li>
@@ -533,14 +533,27 @@ var MINI_RETAINED_PLAYERS=[];
 TEAMS.forEach(function(t){MINI_TEAMS[t.code].retained.forEach(function(p){
   MINI_RETAINED_PLAYERS.push({id:2001+MINI_RETAINED_PLAYERS.length,name:p[0],role:p[1],os:!!p[2],rating:p[3],former:t.code,base:0,retained:true,tradedIn:!!p[4],country:p[2]?"Overseas":"India"});
 })});
+/* Sets keep their existing sequence; the players inside each set are
+   shuffled randomly (Fisher-Yates) every time a pool is built, so lots
+   are drawn at random from each set instead of in fixed list order. */
+function shuffleWithinSets(lots){
+  var order=[],groups={};
+  lots.forEach(function(l){
+    if(!groups[l.set]){groups[l.set]=[];order.push(l.set)}
+    groups[l.set].push(l);
+  });
+  var out=[];
+  order.forEach(function(set){shuffle(groups[set]).forEach(function(l){out.push(l)})});
+  return out;
+}
 function miniQueue(len){
   var all=MINI_POOL_PLAYERS.map(function(p){return{player:p,set:"Set "+p.set}});
-  if(len>=999)return all;
+  if(len>=999)return shuffleWithinSets(all);
   var headline={BA1:1,AL1:1,WK1:1,FA1:1,SP1:1};
   var extraSets=len>=70?{AL2:1,FA2:1}:{};
   var uncapped={"Nitish Rana":1,"Nehal Wadhera":1,"Prashant Veer":1,"Abishek Porel":1,"Shahrukh Khan":1,"Ishant Sharma":1,"Abhinav Manohar":1,"Swapnil Singh":1,"Aman Khan":1};
   if(len>=70)["Mahipal Lomror","Himmat Singh","Uday Saharan","Yash Dhull","Khilan Patel","Abhilash Shetty","Naman Tiwari","Kumar Kartikeya","Mayank Markande","Atharva Taide","Vihaan Malhotra","Yudhvir Singh","Chetan Sakariya","Anmolpreet Singh"].forEach(function(n){uncapped[n]=1});
-  return all.filter(function(l){return headline[l.player.set]||extraSets[l.player.set]||uncapped[l.player.name]});
+  return shuffleWithinSets(all.filter(function(l){return headline[l.player.set]||extraSets[l.player.set]||uncapped[l.player.name]}));
 }
 function $(id){return document.getElementById(id)}
 function fmt(n){return "₹"+(Math.round(n*100)/100).toFixed(n<1?2:(n%1?2:0)).replace(/\.00$/,"")+" Cr"}
@@ -554,7 +567,7 @@ function toast(msg){var t=$("toast");t.textContent=msg;t.classList.remove("hidde
 /* ---------- setup ---------- */
 var sel={mode:"mini",len:70,team:"RCB",vis:"private"};
 var MODE_DESC={
- mini:"Real retentions, trades, purses and open slots applied; lots follow the official 282-player list in set order.",
+ mini:"Real retentions, trades, purses and open slots applied; lots follow the official 282-player list — sets in order, players drawn randomly within each set.",
  mega:"Everyone is back in the pool. ₹120 Cr purse, empty squads, and 2 Right-to-Match cards per franchise to reclaim former players."
 };
 function renderSetup(){
@@ -631,7 +644,7 @@ function startAuction(extra){
  });
  var queue;
  if(sel.mode==="mini"){
-   /* real retained squads (trades applied); pool is the official 282 in set order */
+   /* real retained squads (trades applied); sets in official order, players shuffled within each set */
    teams.forEach(function(t){
      MINI_RETAINED_PLAYERS.filter(function(p){return p.former===t.code}).forEach(function(p){
        t.squad.push(Object.assign({},p,{price:0,retained:true}));
@@ -653,6 +666,7 @@ function startAuction(extra){
    queue=[];
    sets.forEach(function(s){s[1].forEach(function(p){queue.push({player:p,set:s[0]})})});
    if(sel.len<999)queue=queue.slice(0,sel.len);
+   queue=shuffleWithinSets(queue);
  }
  var humans={};humans[sel.team]={id:"solo",name:owner};
  G={mode:sel.mode,len:sel.len,myCode:sel.team,owner:owner,teams:teams,queue:queue,queueLen:queue.length,upcoming:null,idx:0,
@@ -669,7 +683,7 @@ function startAuction(extra){
  $("rtmPill").style.display=sel.mode==="mega"?"":"none";
  $("mySquadTitle").textContent=sel.team+" squad";
  updateRoomBanner();
- addFeed("<b>Auction started.</b> "+(sel.mode==="mini"?"Real retained squads and trades applied — "+queue.length+" lots from the official 282-player list, in set order.":"₹120 Cr each, 2 RTM cards per franchise."));
+ addFeed("<b>Auction started.</b> "+(sel.mode==="mini"?"Real retained squads and trades applied — "+queue.length+" lots from the official 282-player list — sets in order, players drawn randomly within each set.":"₹120 Cr each, 2 RTM cards per franchise."));
  window.scrollTo(0,0);
  nextLot();
 }
@@ -960,7 +974,19 @@ function finishAuction(){
  var used={};
  G.teams.forEach(function(t){t.squad.forEach(function(p){used[p.id]=1})});
  var sourcePool=G.mode==="mini"?MINI_POOL_PLAYERS:parsePlayers();
- var leftovers=sourcePool.filter(function(p){return !used[p.id]}).sort(function(a,b){return b.rating-a.rating});
+ /* Remaining players stay in the game's shuffled order: unsold lots first,
+    in the order they came up, then any pool players beyond this length,
+    shuffled within their sets. */
+ var inQueue={};
+ G.queue.forEach(function(l){inQueue[l.player.id]=1});
+ var leftovers=G.queue.map(function(l){return l.player}).filter(function(p){return !used[p.id]});
+ var extraLots=sourcePool.filter(function(p){return !used[p.id]&&!inQueue[p.id]})
+   .map(function(p){return{player:p,set:p.set?"Set "+p.set:(p.rating>=90?"Marquee set":ROLE_NAME[p.role]+"s set")}});
+ if(G.mode!=="mini"){
+   var setRank={"Marquee set":0,"Batters set":1,"Wicket-keepers set":2,"All-rounders set":3,"Bowlers set":4};
+   extraLots.sort(function(a,b){return setRank[a.set]-setRank[b.set]});
+ }
+ leftovers=leftovers.concat(shuffleWithinSets(extraLots).map(function(l){return l.player}));
  var filled=0;
  var guard=0;
  while(guard++<40){
@@ -975,15 +1001,11 @@ function finishAuction(){
        else if(p.os&&osCount(t)>=8)return false;
        return true;
      }
-     var idx=leftovers.findIndex(fits);
-     /* prefer a role the team is short on among the top leftovers */
-     var bestIdx=idx,bestScore=-1;
-     leftovers.slice(0,25).forEach(function(p,i){
-       if(!fits(p))return;
-       var need={BAT:5,WK:2,AR:4,BOWL:5}[p.role];
-       var score=p.rating+(roleCount(t,p.role)<need?6:0);
-       if(score>bestScore){bestScore=score;bestIdx=i}
-     });
+     /* take players in the shuffled remaining order, preferring the
+        first one whose role the team is short on */
+     var need={BAT:5,WK:2,AR:4,BOWL:5};
+     var bestIdx=leftovers.findIndex(function(p){return fits(p)&&roleCount(t,p.role)<need[p.role]});
+     if(bestIdx<0)bestIdx=leftovers.findIndex(fits);
      if(bestIdx>=0){
        var p=leftovers.splice(bestIdx,1)[0];
        t.purse=Math.round((t.purse-p.base)*100)/100;t.spent=Math.round((t.spent+p.base)*100)/100;
@@ -1163,8 +1185,9 @@ var SB_URL="https://wzersvxdgajupvxfoqxq.supabase.co";
 var SB_KEY="sb_publishable_RciM53qtlKXyo5mrOv7eWA_FORf13AY";
 var NET={sb:null,code:null,name:null,myTeam:null,viewTeam:null,spectate:false,picking:false,isHost:false,
  mode:null,len:null,lenLabel:null,visibility:null,state:null,chan:null,joined:false,busy:false,
- heartbeatTimer:null,heartbeatBusy:false,listTimer:null,listBusy:false,xiShown:false,finishTracked:false,
- connErr:false,lastErrToast:0,poolQueue:null,poolKey:null,lobbySig:null,lobbyPick:null,
+ heartbeatTimer:null,heartbeatSeq:0,heartbeatApplied:0,zeroHeartbeatFor:null,
+ listTimer:null,listBusy:false,xiShown:false,finishTracked:false,
+ connErr:false,lastErrToast:0,poolQueue:null,poolKey:null,roomQueue:null,lobbySig:null,lobbyPick:null,
  chat:[],chatIds:{},chatOpen:window.innerWidth>760,chatUnread:0,chatReady:false};
 function myName(fallback){return ($("ownerName").value||"").trim()||fallback}
 function netStatus(text,cls){var el=$("netStatus");el.textContent=text;el.className="pill "+(cls||"")}
@@ -1244,10 +1267,12 @@ function buildQueue(mode,len){
    rest.filter(function(p){return p.role===r}).sort(function(a,b){return b.rating-a.rating})
      .forEach(function(p){queue.push({player:p,set:ROLE_NAME[r]+"s set"})});
  });
- return queue; /* full mega pool */
+ return shuffleWithinSets(queue); /* full mega pool, shuffled within each set */
 }
 function buildRoomConfig(mode,len){
- var pool=buildQueue(mode,len).map(function(l){
+ var queue=buildQueue(mode,len); /* fresh shuffle within sets for this room */
+ NET.roomQueue=queue; /* host's remaining-players list follows the sent pool exactly */
+ var pool=queue.map(function(l){
    var p=l.player;
    return{n:p.name,r:ROLE_NAME[p.role],c:p.country||(p.os?"Overseas":"India"),
      b:Math.round(p.base*100),prev:mode==="mega"?p.former:null,set:l.set};
@@ -1269,6 +1294,14 @@ function poolQueueFor(mode,len){
  var key=mode+":"+(mode==="mega"?"full":len);
  if(NET.poolKey!==key){NET.poolKey=key;NET.poolQueue=buildQueue(mode,len)}
  return NET.poolQueue;
+}
+/* The room's own pool, in the exact shuffled order it was created with,
+   so every client's remaining-players list matches the server's lots. */
+function setRoomQueueFromConfig(config,mode){
+ if(!config||!Array.isArray(config.pool)||!config.pool.length)return;
+ NET.roomQueue=config.pool.map(function(sp){
+   return{player:serverPlayer(sp,mode||NET.mode||"mini",{}),set:String(sp.set||"")};
+ });
 }
 /* ---------- mapping server players back to local data (rating etc.) ---------- */
 var LOCAL_BY_NAME=null;
@@ -1318,6 +1351,8 @@ function resetSession(){
  NET.chan=null;NET.code=null;NET.myTeam=null;NET.viewTeam=null;NET.spectate=false;NET.picking=false;
  NET.isHost=false;NET.mode=null;NET.len=null;NET.lenLabel=null;NET.visibility=null;NET.state=null;
  NET.joined=false;NET.xiShown=false;NET.finishTracked=false;NET.connErr=false;NET.lobbySig=null;NET.lobbyPick=null;
+ NET.roomQueue=null;NET.poolQueue=null;NET.poolKey=null;NET.zeroHeartbeatFor=null;
+ NET.heartbeatApplied=++NET.heartbeatSeq; /* ignore any heartbeat still in flight from the old room */
  var _sel=$("lobbyTeamSelect");if(_sel)_sel.innerHTML="";
  if(typeof clearChat==="function")clearChat();
 }
@@ -1369,6 +1404,11 @@ async function joinRoom(code,spectate,meta){
      else if(hb.error){roomsUnavailable();resetSession();return}
    }
    if(!state||!state.teams){toast("Room "+code+" not found — check the code.");resetSession();refreshPublicRooms();return}
+   if(state.mode==="mini"||state.mode==="mega")NET.mode=state.mode;
+   try{ /* exact shuffled pool order for the remaining-players list */
+     var cq=await NET.sb.from("rooms").select("config").eq("code",code).maybeSingle();
+     if(cq&&cq.data)setRoomQueueFromConfig(cq.data.config,NET.mode);
+   }catch(e){}
    startRoomSession();
    applyState(state);
  }finally{NET.busy=false}
@@ -1378,9 +1418,13 @@ function startRoomSession(){
  subscribeRoom();
  loadChat();
  updateChatVisibility();
- heartbeatNow();
+ /* The server engine only advances when a client heartbeats, so drive it
+    from every room screen — lobby, live auction and finished, host, guest
+    and spectator alike: immediately on entering, then every 2 seconds
+    for as long as the room is open. */
  clearInterval(NET.heartbeatTimer);
  NET.heartbeatTimer=setInterval(heartbeatNow,2000);
+ heartbeatNow();
 }
 function subscribeRoom(){
  if(!NET.sb||!NET.code)return;
@@ -1394,6 +1438,7 @@ function subscribeRoom(){
    NET.lenLabel=payload.new.length||NET.lenLabel;
    NET.len=parseLength(payload.new.length)||NET.len;
    NET.visibility=payload.new.visibility||NET.visibility;
+   if(payload.new.config)setRoomQueueFromConfig(payload.new.config,NET.mode);
    if(payload.new.state)applyState(payload.new.state);
  });
  ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"room_chat",filter:"code=eq."+code},function(payload){
@@ -1405,12 +1450,19 @@ function subscribeRoom(){
  });
 }
 async function heartbeatNow(){
- if(!NET.sb||!NET.code||NET.heartbeatBusy)return;
- NET.heartbeatBusy=true;
- var code=NET.code;
- var res=await rpcCall("heartbeat",{p_code:code,p_franchise:NET.myTeam||"",p_name:NET.name||myName("Guest")});
- NET.heartbeatBusy=false;
- if(NET.code!==code)return;
+ if(!NET.sb||!NET.code)return;
+ /* Never gate on a previous heartbeat still being in flight: a hung call
+    must not stop the 2-second cadence, or the lot sits at 0s until the
+    server's once-a-minute tick. Each call times out on its own and the
+    next tick retries; a sequence guard drops out-of-order responses.
+    Spectators heartbeat too, with an empty franchise. */
+ var code=NET.code,seq=++NET.heartbeatSeq;
+ var res=await Promise.race([
+   rpcCall("heartbeat",{p_code:code,p_franchise:NET.myTeam||"",p_name:NET.name||myName("Guest")}),
+   new Promise(function(resolve){setTimeout(function(){resolve({data:null,error:new Error("heartbeat timeout")})},6000)})
+ ]);
+ if(NET.code!==code||seq<NET.heartbeatApplied)return;
+ NET.heartbeatApplied=seq;
  if(res.error){
    NET.connErr=true;updateRoomBanner();
    if(Date.now()-NET.lastErrToast>15000){
@@ -1503,7 +1555,7 @@ function applyState(state){
  if(NET.myTeam)NET.viewTeam=NET.myTeam;
  else if(!NET.viewTeam||!TEAMS.some(function(t){return t.code===NET.viewTeam}))NET.viewTeam=hostTeam||"RCB";
  var myCode=NET.myTeam||NET.viewTeam;
- var queue=poolQueueFor(NET.mode,NET.len);
+ var queue=(NET.roomQueue&&NET.roomQueue.length)?NET.roomQueue:poolQueueFor(NET.mode,NET.len);
  var idx=parseInt(state.lotIndex,10);if(!isFinite(idx))idx=-1;
  var teams=TEAMS.map(function(meta){
    var st=state.teams[meta.code]||{purse:0,slotsLeft:0,osLeft:0,rtm:0,squad:[]};
@@ -1661,11 +1713,26 @@ setInterval(function(){
  if(left===null)return;
  G.timeLeft=left;
  renderTimer();
+ if(left<=0){
+   /* Countdown finished: nudge the server right now instead of waiting
+      for the next 2-second heartbeat, once per lot/RTM deadline. */
+   var src=(NET.state.rtm&&NET.state.rtm.deadline)?NET.state.rtm:NET.state.lot;
+   var deadline=src?serverDeadlineMs(src.deadline):0;
+   if(deadline&&NET.zeroHeartbeatFor!==deadline){
+     NET.zeroHeartbeatFor=deadline;
+     heartbeatNow();
+   }
+ }
  if(G.pendingRTM&&G.pendingRTM.formerCode===NET.myTeam&&!$("rtmOverlay").classList.contains("hidden")){
    var secs=Math.max(0,Math.ceil((serverDeadlineMs(NET.state.rtm&&NET.state.rtm.deadline)-Date.now())/1000));
    if(NET._rtmSecs!==secs){NET._rtmSecs=secs;showRTMPrompt()}
  }
 },100);
+document.addEventListener("visibilitychange",function(){
+ /* Timers are throttled in background tabs; catch the room up the moment
+    this screen is visible again. */
+ if(!document.hidden&&NET.code)heartbeatNow();
+});
 $("createRoomBtn").onclick=createRoom;
 $("joinRoomBtn").onclick=function(){joinRoom($("roomCodeInput").value,false)};
 $("spectateBtn").onclick=function(){joinRoom($("roomCodeInput").value,true)};
