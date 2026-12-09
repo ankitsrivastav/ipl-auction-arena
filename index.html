@@ -553,16 +553,16 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 <script>
 "use strict";
 var TEAMS=[
- {code:"CSK",name:"Chennai Super Kings",color:"#f9cd05",style:"Value hunter",aggro:.92},
- {code:"MI",name:"Mumbai Indians",color:"#2f7fd0",style:"Star-chaser",aggro:1.12},
- {code:"RCB",name:"Royal Challengers Bengaluru",color:"#e01f26",style:"Star-chaser",aggro:1.15},
- {code:"KKR",name:"Kolkata Knight Riders",color:"#7b5ea7",style:"All-rounder lover",aggro:1.0},
- {code:"SRH",name:"Sunrisers Hyderabad",color:"#f26522",style:"Aggressive",aggro:1.1},
- {code:"RR",name:"Rajasthan Royals",color:"#ea5b9b",style:"Youth scout",aggro:.95},
+ {code:"CSK",name:"Chennai Super Kings",color:"#f9cd05",style:"Value hunter",aggro:.85},
+ {code:"MI",name:"Mumbai Indians",color:"#2f7fd0",style:"Star-chaser",aggro:1.18},
+ {code:"RCB",name:"Royal Challengers Bengaluru",color:"#e01f26",style:"Star-chaser",aggro:1.22},
+ {code:"KKR",name:"Kolkata Knight Riders",color:"#7b5ea7",style:"All-rounder lover",aggro:1.02},
+ {code:"SRH",name:"Sunrisers Hyderabad",color:"#f26522",style:"Aggressive",aggro:1.14},
+ {code:"RR",name:"Rajasthan Royals",color:"#ea5b9b",style:"Youth scout",aggro:.98},
  {code:"DC",name:"Delhi Capitals",color:"#3a7bd5",style:"Balanced",aggro:1.0},
- {code:"PBKS",name:"Punjab Kings",color:"#c8102e",style:"Big spender",aggro:1.18},
- {code:"LSG",name:"Lucknow Super Giants",color:"#5aa9e6",style:"Balanced",aggro:1.02},
- {code:"GT",name:"Gujarat Titans",color:"#b9975b",style:"Purse-hoarder",aggro:.88}
+ {code:"PBKS",name:"Punjab Kings",color:"#c8102e",style:"Big spender",aggro:1.25},
+ {code:"LSG",name:"Lucknow Super Giants",color:"#5aa9e6",style:"Balanced",aggro:1.04},
+ {code:"GT",name:"Gujarat Titans",color:"#b9975b",style:"Purse-hoarder",aggro:.82}
 ];
 /* name|role|IND/OS|rating|former team  (fan-made game ratings) */
 var RAW=[
@@ -742,6 +742,7 @@ function startAuction(extra){
     humans:humans,online:false,isHost:false,spectator:false,
     roomCode:null,passes:{},hammer:null,xiByTeam:{},tickCount:0,phase:"auction"};
  if(typeof trackStart==="function")trackStart(G.mode,G.len,G.myCode,"solo","solo:"+Date.now()+"-"+Math.random().toString(36).slice(2,8));
+ buildBotPlans();fetchMarket();
  $("setupScreen").classList.add("hidden");
  $("lobbyScreen").classList.add("hidden");
  $("xiScreen").classList.add("hidden");
@@ -778,7 +779,7 @@ function nextLot(){
  clearInterval(G.tickTimer);clearTimeout(G.botTimer);
  if(G.idx>=G.queue.length){finishAuction();return}
  var lot=G.queue[G.idx];
- G.current=lot.player;G.currentSet=lot.set;G.bid=0;G.leader=null;G.timeLeft=15;G.paused=false;G.passes={};G.hammer=null;
+ G.current=lot.player;G.currentSet=lot.set;G.bid=0;G.leader=null;G.timeLeft=15;G.paused=false;G.passes={};G.hammer=null;G.lotBidders={};
  $("pauseBtn").textContent="Pause";
  $("hammer").classList.add("hidden");
  renderAuction();
@@ -820,33 +821,192 @@ function renderTimer(){
  var f=$("timerFill");f.style.width=pct+"%";f.className=G.timeLeft<=4?"low":"";
  $("timerNum").textContent=G.paused?"Paused":Math.ceil(G.timeLeft)+"s"+(G.leader?"":" · no bids yet");
 }
-function botValuation(t,p){
- if(G&&G.mode==="mini"){
-   var mv=fairPrice(p.rating)*1.55*t.aggro*(0.78+Math.random()*0.42);
-   var mNeed={BAT:7,WK:3,AR:6,BOWL:7}[p.role],mHave=roleCount(t,p.role);
-   if(mHave<mNeed)mv*=1.12; else if(mHave>=mNeed+3)mv*=0.78;
-   if(p.role==="WK"&&mHave===0)mv*=1.3;
-   var sl=slotsLeft(t),osl=osSlotsLeft(t);
-   if(p.os&&osl<=1&&p.rating<87)mv*=0.72; else if(p.os&&osl<=2&&p.rating<84)mv*=0.85;
-   if(sl<=3&&p.rating<85)mv*=0.5; else if(sl<=5&&p.rating<82)mv*=0.68; else if(sl>=8)mv*=1.05;
-   var avg=t.purse/Math.max(1,sl);
-   if(avg<3)mv*=0.85; else if(avg>6)mv*=1.4; else if(avg>5)mv*=1.22; else if(avg>4)mv*=1.1;
-   var lotsLeft=(G.queueLen||G.queue.length)-G.idx;
-   if(lotsLeft<=sl)mv*=1.3; else if(lotsLeft<=sl*3)mv*=1.15;
-   if(t.style==="All-rounder lover"&&p.role==="AR")mv*=1.15;
-   if(t.style==="Youth scout"&&p.rating>=85&&p.rating<=88)mv*=1.12;
-   return mv;
+/* ================= smart bot brain =================
+   Each bot plans before the auction (targets per role with a max price and a
+   purse split), values every lot once and keeps that ceiling for the whole
+   lot, weighs the best same-role players still to come (replacement cost),
+   and paces its spend against the value left in the pool. A news-based hype
+   list (IPL 2027 mini-auction previews) and — once enough real games have
+   been played — observed market prices from anonymous lot results blend
+   into every valuation. No human-facing behaviour changes. */
+var HYPE={"Ben Stokes":1.7,"Matheesha Pathirana":1.68,"Shimron Hetmyer":1.6,"Shai Hope":1.58,"Avesh Khan":1.55,"Trent Boult":1.55,"Deepak Chahar":1.52,"Prashant Veer":1.5,"Rachin Ravindra":1.48,"Tushar Deshpande":1.45,"Daryl Mitchell":1.45,"Jake Fraser-McGurk":1.45,"Wanindu Hasaranga":1.42,"Mahli Beardman":1.42,"Kusal Mendis":1.38,"Nikhil Chaudhary":1.38,"Dian Forrester":1.35,"Bevon Jacobs":1.32,"Shamar Joseph":1.3,"Sonny Baker":1.28,"Nehal Wadhera":1.44,"Aaryavir Sehwag":1.42,"Nitish Rana":1.4,"Atharva Taide":1.4,"Yash Dhull":1.38,"Satyanarayana Raju":1.36,"Vikalp Tiwari":1.36,"Tejasvi Dahiya":1.34,"Ravi Singh":1.32,"Abishek Porel":1.3,"Karan Lal":1.3,"Vignesh Puthur":1.28,"Ashwin Hebbar":1.25,"Ankit Kumar":1.24,"Balasubramaniam Sachin":1.24,"Tushar Raheja":1.22};
+function hypeOf(p){
+ var h=HYPE[p.name];
+ if(h)return h;
+ if(p.rating>=93)return 1.1;
+ if(p.rating>=90)return 1.05;
+ return 1;
+}
+/* Observed market prices per mode: name -> {med (₹ Cr), n (sold lots)}.
+   Filled by fetchMarket() from the market_values RPC; stays empty until
+   enough real lots have been recorded, so day one runs on ratings alone. */
+var MARKET={mini:null,mega:null};
+function anchorPrice(p){
+ var fair=fairPrice(p.rating);
+ var byMode=G?MARKET[G.mode]:null;
+ var m=byMode?byMode[p.name]:null;
+ if(m&&m.n>=3&&m.med>0){
+   var w=Math.min(0.7,m.n/(m.n+10));
+   return fair*(1-w)+m.med*w;
  }
- var v=fairPrice(p.rating)*t.aggro*(0.78+Math.random()*0.42);
- var need={BAT:5,WK:2,AR:4,BOWL:5}[p.role];
+ return fair;
+}
+function fetchMarket(){
+ var mode=G?G.mode:"mini";
+ if(!mode||MARKET[mode])return;
+ MARKET[mode]={};
+ try{
+   var go=function(sb){
+     if(!sb||!sb.rpc)return;
+     sb.rpc("market_values",{p_mode:trackMode(mode)}).then(function(res){
+       var map={};
+       ((res&&res.data)||[]).forEach(function(r){map[r.player_name]={med:+r.median_price,n:+r.n}});
+       MARKET[mode]=map;
+     },function(){});
+   };
+   if(typeof NET!=="undefined"&&NET.sb)go(NET.sb);
+   else if(window.supabase&&typeof SB_URL!=="undefined")go(window.supabase.createClient(SB_URL,SB_KEY));
+ }catch(e){}
+}
+function styleAffinity(t,p){
+ if(t.style==="Star-chaser")return (p.rating>=89||hypeOf(p)>=1.35)?1.2:0.9;
+ if(t.style==="All-rounder lover"&&p.role==="AR")return 1.15;
+ if(t.style==="Youth scout"&&(p.status==="Uncapped"||p.status==="Associate"))return 1.2;
+ if(t.style==="Value hunter")return 1/Math.max(0.6,hypeOf(p));
+ return 1;
+}
+function roleSpent(t,role){
+ var s=0;
+ t.squad.forEach(function(sp){if(sp.role===role)s+=sp.price||0});
+ return s;
+}
+function buildBotPlans(){
+ if(!G||G.online)return;
+ G.plans={};G.ceilings={};
+ var suffix=new Array(G.queue.length+1);suffix[G.queue.length]=0;
+ for(var i=G.queue.length-1;i>=0;i--)
+   suffix[i]=suffix[i+1]+anchorPrice(G.queue[i].player)*hypeOf(G.queue[i].player);
+ G.anchorSuffix=suffix;G.anchorTotal=suffix[0];
+ var need=G.mode==="mini"?{BAT:7,WK:3,AR:6,BOWL:7}:{BAT:5,WK:2,AR:4,BOWL:5};
+ G.teams.forEach(function(t){
+   if(isHuman(t.code))return;
+   var targets={},roleBudget={BAT:0,WK:0,AR:0,BOWL:0};
+   ["BAT","WK","AR","BOWL"].forEach(function(r){
+     var want=Math.max(0,need[r]-roleCount(t,r));
+     if(!want)return;
+     var seen={},cands=[];
+     G.queue.forEach(function(l){
+       var p=l.player;
+       if(p.role!==r||seen[p.id])return;
+       seen[p.id]=1;
+       if(p.os&&osSlotsLeft(t)<=0)return;
+       cands.push({p:p,score:anchorPrice(p)*hypeOf(p)*styleAffinity(t,p)});
+     });
+     cands.sort(function(a,b){return b.score-a.score});
+     cands.slice(0,want+2).forEach(function(c){
+       targets[c.p.id]=Math.round(c.score*t.aggro*100)/100;
+       roleBudget[r]+=c.score;
+     });
+   });
+   var tot=roleBudget.BAT+roleBudget.WK+roleBudget.AR+roleBudget.BOWL;
+   if(tot>0)["BAT","WK","AR","BOWL"].forEach(function(r){roleBudget[r]=roleBudget[r]/tot*t.purse});
+   G.plans[t.code]={targets:targets,roleBudget:roleBudget};
+ });
+}
+function computeCeiling(t,p){
+ var anchor=anchorPrice(p);
+ /* Once real market data exists it already reflects demand, so the hype
+    multiplier fades as the market weight grows — no double-counting. */
+ var mw=0,byM=MARKET[G.mode],mm=byM?byM[p.name]:null;
+ if(mm&&mm.n>=3&&mm.med>0)mw=Math.min(0.7,mm.n/(mm.n+10));
+ var hypeEff=1+(hypeOf(p)-1)*(1-mw);
+ var v=anchor*hypeEff*t.aggro;
+ var need=G.mode==="mini"?{BAT:7,WK:3,AR:6,BOWL:7}:{BAT:5,WK:2,AR:4,BOWL:5};
  var have=roleCount(t,p.role);
- if(have<need)v*=1.18; else if(have>=need+2)v*=0.72;
- if(p.role==="WK"&&have===0)v*=1.3;
- if(p.os&&osCount(t)>=6)v*=0.7;
+ /* personality */
+ if(t.style==="Value hunter")v*=0.95;
+ if(t.style==="Star-chaser")v*=(p.rating>=89||hypeOf(p)>=1.35)?1.09:0.93;
+ if(t.style==="Aggressive")v*=1.05;
  if(t.style==="All-rounder lover"&&p.role==="AR")v*=1.15;
- if(t.style==="Youth scout"&&p.rating>=85&&p.rating<=88)v*=1.12;
- if(t.squad.length>=15)v*=0.65;
- return v;
+ if(t.style==="Big spender")v*=1.06;
+ if(t.style==="Youth scout"){
+   if(p.status==="Uncapped"||p.status==="Associate")v*=1.18;
+   else if(p.rating>=85&&p.rating<=88)v*=1.1;
+   else if(p.rating>=90)v*=0.95;
+ }
+ /* role need */
+ if(have<need[p.role])v*=1.15;else if(have>=need[p.role]+2)v*=0.74;
+ if(p.role==="WK"&&have===0)v*=1.28;
+ if(G.mode==="mini"){
+   var sl=slotsLeft(t),osl=osSlotsLeft(t);
+   if(p.os&&osl<=1&&p.rating<87)v*=0.72;else if(p.os&&osl<=2&&p.rating<84)v*=0.85;
+   if(sl<=3&&p.rating<85)v*=0.5;else if(sl<=5&&p.rating<82)v*=0.68;else if(sl>=8)v*=1.05;
+   var avg=t.purse/Math.max(1,sl);
+   if(avg<3)v*=0.85;else if(avg>6)v*=1.22;else if(avg>5)v*=1.14;else if(avg>4)v*=1.07;
+ }else{
+   if(p.os&&osCount(t)>=6)v*=0.7;
+   if(t.squad.length>=15)v*=0.65;
+ }
+ /* replacement cost: best same-role players still to come */
+ var laterBest=0,laterCount=0;
+ for(var i=G.idx+1;i<G.queue.length;i++){
+   var q=G.queue[i].player;
+   if(q.role!==p.role)continue;
+   laterCount++;
+   var qa=anchorPrice(q)*hypeOf(q);
+   if(qa>laterBest)laterBest=qa;
+ }
+ var myNeed=Math.max(0,need[p.role]-have);
+ if(laterCount===0)v*=1.15;
+ else if(laterBest>=anchor*0.98&&laterCount>myNeed)v*=0.85;
+ else if(laterBest<anchor*0.75)v*=1.1;
+ /* purse pacing against the value remaining in the pool */
+ var total=G.anchorTotal||0,rem=G.anchorSuffix?G.anchorSuffix[G.idx]:0;
+ var consumedShare=total>0?(total-rem)/total:0;
+ var spentShare=(t.spent+t.purse)>0?t.spent/(t.spent+t.purse):0;
+ var drift=consumedShare-spentShare;
+ var paceK=t.style==="Purse-hoarder"?1.4:t.style==="Big spender"?0.6:1;
+ v*=1+Math.max(-0.22,Math.min(0.3,drift*0.55*paceK));
+ if(t.style==="Purse-hoarder"&&consumedShare<0.35)v*=0.88;
+ if(t.style==="Purse-hoarder"&&consumedShare>0.75)v*=1.12;
+ /* the pre-auction plan: chase named targets, respect the role budget */
+ var plan=G.plans&&G.plans[t.code];
+ if(plan){
+   if(plan.targets[p.id])v=Math.max(v,plan.targets[p.id]*0.95);
+   else if(plan.roleBudget[p.role]>0&&roleSpent(t,p.role)>plan.roleBudget[p.role]*1.2)v*=0.78;
+ }
+ if(t.style==="Value hunter")v=Math.min(v,anchor*1.03);
+ /* sanity clamp: personalities may stack, but no lot runs away */
+ v=Math.min(v,anchor*(p.rating>=92?1.5:1.7));
+ /* must-fill-squad endgame urgency */
+ var lotsLeft=(G.queueLen||G.queue.length)-G.idx;
+ var slots=G.mode==="mini"?slotsLeft(t):Math.max(0,15-t.squad.length);
+ if(lotsLeft<=slots)v*=1.3;else if(lotsLeft<=slots*3)v*=1.12;
+ /* fixed per team + player: the same ceiling every time this lot is priced */
+ var hh=0,hs=t.code+"|"+p.id;
+ for(var k=0;k<hs.length;k++)hh=(hh*31+hs.charCodeAt(k))>>>0;
+ v*=0.93+(hh%15)/100;
+ return Math.round(v*100)/100;
+}
+function botValuation(t,p){
+ if(!G||G.online)return 0;
+ if(!G.ceilings)G.ceilings={};
+ var key=G.idx+":"+p.id;
+ var lot=G.ceilings[key];
+ if(!lot){lot={};G.ceilings[key]=lot}
+ if(lot[t.code]===undefined)lot[t.code]=computeCeiling(t,p);
+ return lot[t.code];
+}
+/* Anonymous lot results feed the market the bots learn from (solo games;
+   room lots are recorded by the server engine itself). */
+function trackLotOutcome(p,price,soldFlag,winnerCode){
+ try{
+   if(!G||G.online||typeof trackInsert!=="function")return;
+   var n=0;if(G.lotBidders)for(var k in G.lotBidders)n++;
+   trackInsert({event:"lot",mode:trackMode(G.mode),length:trackLength(G.len),
+     franchise:winnerCode||null,room:"solo",player_name:p.name,
+     final_price:soldFlag?Math.round(price*100)/100:null,bidders:n,sold:!!soldFlag});
+ }catch(e){}
 }
 function scheduleBot(){
  clearTimeout(G.botTimer);
@@ -867,6 +1027,7 @@ function botMove(){
 }
 function placeBid(t,price){
  G.bid=price;G.leader=t;G.timeLeft=Math.max(G.timeLeft,10);G.passes={};
+ G.lotBidders=G.lotBidders||{};G.lotBidders[t.code]=1;
  renderAuction();
  saveSoloSession();
 }
@@ -889,6 +1050,7 @@ function resolveLot(fastForward){
  var p=G.current;
  if(!G.leader){ /* unsold */
    G.unsold.push(p);
+   trackLotOutcome(p,null,false,null);
    addFeed("<b>"+esc(p.name)+"</b> unsold at base "+fmt(p.base)+".");
    renderAuction();
    showHammer("UNSOLD",p.name+" · base "+fmt(p.base));
@@ -907,7 +1069,7 @@ function resolveLot(fastForward){
        saveSoloSession(true);
              return;
      }
-     if(!isHuman(former.code)&&price<=fairPrice(p.rating)*1.05&&Math.random()<0.6){
+     if(!isHuman(former.code)&&price<=anchorPrice(p)*hypeOf(p)*1.05&&Math.random()<0.6){
        former.rtm--;completeSale(former,p,price,true,fastForward);return;
      }
    }
@@ -936,6 +1098,7 @@ function completeSale(t,p,price,viaRTM,fast){
  t.purse=Math.round((t.purse-price)*100)/100;t.spent=Math.round((t.spent+price)*100)/100;
  t.squad.push(Object.assign({},p,{price:price,rtm:!!viaRTM}));
  G.sold.push({player:p,team:t.code,price:price,rtm:!!viaRTM});
+ trackLotOutcome(p,price,true,t.code);
  addFeed("<b>"+esc(p.name)+"</b> → <b>"+t.code+"</b>"+(isHuman(t.code)?" ("+esc(ownerLabel(t.code))+")":"")+" for "+fmt(price)+(viaRTM?" (RTM)":"")+".");
  showHammer(viaRTM?"RTM!":"SOLD",p.name+" to "+t.code+" · "+fmt(price));
  renderAuction();
@@ -961,6 +1124,7 @@ function fastForwardLot(){
    var cands=G.teams.filter(function(t){return !isHuman(t.code)&&(!G.leader||t.code!==G.leader.code)&&canBid(t,price,G.current)&&botValuation(t,G.current)>=price});
    if(!cands.length)break;
    G.bid=price;G.leader=cands[Math.floor(Math.random()*cands.length)];
+   G.lotBidders=G.lotBidders||{};G.lotBidders[G.leader.code]=1;
  }
  resolveLot(true);
 }
@@ -976,6 +1140,7 @@ function simulate(n){
      var cands=G.teams.filter(function(t){return !isHuman(t.code)&&(!G.leader||t.code!==G.leader.code)&&canBid(t,price,G.current)&&botValuation(t,G.current)>=price});
      if(!cands.length)break;
      G.bid=price;G.leader=cands[Math.floor(Math.random()*cands.length)];
+     G.lotBidders=G.lotBidders||{};G.lotBidders[G.leader.code]=1;
    }
    var before=G.idx;resolveLot(true);
    if(G.idx===before)break;
@@ -1416,7 +1581,9 @@ function buildRoomConfig(mode,len){
  var pool=queue.map(function(l){
    var p=l.player;
    return{n:p.name,r:ROLE_NAME[p.role],c:p.country||(p.os?"Overseas":"India"),
-     b:Math.round(p.base*100),prev:mode==="mega"?p.former:null,set:l.set};
+     b:Math.round(p.base*100),prev:mode==="mega"?p.former:null,set:l.set,
+     rt:p.rating,h:Math.round(hypeOf(p)*100)/100,
+     u:(p.status==="Uncapped"||p.status==="Associate")?1:0};
  });
  var teams={};
  TEAMS.forEach(function(t){
@@ -2388,6 +2555,7 @@ function restoreSoloSession(saved){
    roomCode:null,passes:{},hammer:g.hammer?{big:"",text:""}:null,
    xiByTeam:{},tickCount:0,phase:phase,navPaused:false};
  G.leader=g.leaderCode?teamByCode(g.leaderCode)||null:null;
+ buildBotPlans();fetchMarket();
  if(g.pendingRTM){
    p=playerById(g.pendingRTM.playerId);
    if(p)G.pendingRTM={player:p,winner:teamByCode(g.pendingRTM.winnerCode)||null,
