@@ -37,18 +37,20 @@ button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cta,#bidBtn,#rtmUse,#claimBtn,#chatSend,.share-row button:first-child{background:var(--accent);border-color:var(--accent);color:#fff}
 .cta:hover,#bidBtn:hover,#rtmUse:hover,#claimBtn:hover,#chatSend:hover,.share-row button:first-child:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
-#leaveRoomBtn,#quitBtn{color:var(--danger)}
+#leaveRoomBtn,#quitBtn,#leaveHomeBtn{color:var(--danger)}
 h1,h2,h3{font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0}
 .panel h2{font-size:20px}
 .wrap{max-width:1240px;margin:0 auto;padding:8px 16px 26px}
-.theme-toggle{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:40;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;color:var(--muted)}
-.theme-toggle:hover{color:var(--ink)}
-.theme-toggle svg{display:block}
+.theme-toggle,.home-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));z-index:40;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;color:var(--muted)}
+.theme-toggle{right:calc(12px + env(safe-area-inset-right,0px))}
+.home-btn{left:calc(12px + env(safe-area-inset-left,0px))}
+.theme-toggle:hover,.home-btn:hover{color:var(--ink)}
+.theme-toggle svg,.home-btn svg{display:block}
 .theme-toggle .icon-moon{display:none}
 [data-theme="light"] .theme-toggle .icon-sun{display:none}
 [data-theme="light"] .theme-toggle .icon-moon{display:block}
-.lobby-panel>div:first-child{padding-right:44px}
-.hero{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 20px;margin-bottom:12px}
+.lobby-panel>div:first-child{padding-left:44px;padding-right:44px}
+.hero{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 20px 16px 64px;margin-bottom:12px}
 .hero-copy h1{font-size:30px}
 .hero-copy h1 span{color:var(--accent-text)}
 .hero-copy p{margin:.25rem 0 0;max-width:920px;color:var(--muted);font-size:13.5px}
@@ -120,9 +122,9 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .timer-control .timer-seg button{flex:0 0 auto;min-width:52px}
 .timer-note{color:var(--muted);font-size:12.5px;font-weight:500}
 .timer-readonly{color:var(--muted);font-size:13px;font-weight:600}
-.banner{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 56px 10px 12px;font-weight:600;margin-bottom:8px;font-size:13.5px}
+.banner{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 56px;font-weight:600;margin-bottom:8px;font-size:13.5px}
 /* shared screen chrome */
-.topbar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 48px 10px 0}
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 48px 10px 48px}
 .topbar h2{font-size:22px}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-weight:500;font-size:12.5px;color:var(--muted)}
@@ -187,6 +189,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .sold-details .sold-list{max-height:320px;overflow:auto;margin-top:8px}
 /* modal */
 .overlay{position:fixed;inset:0;background:rgba(7,12,24,.66);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.home-confirm{z-index:90}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-width:440px;width:100%;padding:22px;text-align:center}
 .modal h3{font-size:24px}
 .modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
@@ -239,7 +242,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 }
 @media (max-width:760px){
   .wrap{padding:6px 12px 20px}
-  .hero{padding:14px}
+  .hero{padding:14px 14px 14px 58px}
   .hero-copy h1{font-size:26px}
   .hero-copy p{font-size:12.5px}
   .panel{padding:12px}
@@ -268,6 +271,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 </style>
 </head>
 <body>
+<button type="button" id="homeBtn" class="home-btn" aria-label="Home" title="Home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></button>
 <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle theme"><svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   <script>
   (function(){var b=document.getElementById("themeToggle");
@@ -521,6 +525,16 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
     </div>
   </div>
 </div>
+<div class="overlay home-confirm hidden" id="homeConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="homeConfirmTitle">
+  <div class="modal">
+    <h3 id="homeConfirmTitle">Leave auction?</h3>
+    <p style="color:var(--muted)">Leave this auction and go home?</p>
+    <div class="row">
+      <button id="stayBtn" type="button">Stay</button>
+      <button id="leaveHomeBtn" type="button">Leave auction</button>
+    </div>
+  </div>
+</div>
 <div class="chat-dock hidden" id="chatDock" aria-label="Room chat">
   <button type="button" class="chat-head" id="chatToggle" aria-expanded="true">
     <span>Room chat</span><span class="chat-badge hidden" id="chatBadge">0</span><span class="spacer"></span><span id="chatChevron">▾</span>
@@ -735,6 +749,7 @@ function startAuction(extra){
  $("auctionTitle").textContent=(sel.mode==="mini"?"Mini Auction 2027":"Mega Auction")+" · "+sel.team;
  $("rtmPill").style.display=sel.mode==="mega"?"":"none";
  $("mySquadTitle").textContent=sel.team+" squad";
+ navTo("auction");
  updateRoomBanner();
  addFeed("<b>Auction started.</b> "+(sel.mode==="mini"?"Real retained squads and trades applied — "+queue.length+" lots from the official 282-player list — sets in order, players drawn randomly within each set.":"₹120 Cr each, 2 RTM cards per franchise."));
  window.scrollTo(0,0);
@@ -769,6 +784,7 @@ function nextLot(){
  renderAuction();
  G.tickTimer=setInterval(tick,100);
  scheduleBot();
+ saveSoloSession(true);
 }
 function tick(){
  if(!G||G.over||G.online)return; /* online countdowns come from the server deadline, never a local decrement */
@@ -776,9 +792,11 @@ function tick(){
    if(G.pendingRTM.deadline&&Date.now()>G.pendingRTM.deadline)decideRTM(false);
    return;
  }
- if(G.paused)return;
+ if(G.paused||G.navPaused)return;
  G.timeLeft=Math.max(0,G.timeLeft-0.1);
  renderTimer();
+ G.tickCount=(G.tickCount||0)+1;
+ if(G.tickCount%20===0)saveSoloSession();
  if(G.timeLeft<=0)resolveLot(false);
 }
 /* Server deadlines may arrive as epoch ms, epoch seconds, or an ISO string. */
@@ -836,7 +854,7 @@ function scheduleBot(){
  G.botTimer=setTimeout(botMove,650+Math.random()*950);
 }
 function botMove(){
- if(!G||G.paused||G.over||G.pendingRTM||!G.current)return;
+ if(!G||G.paused||G.navPaused||G.over||G.pendingRTM||!G.current)return;
  var price=nextPrice();
  var candidates=G.teams.filter(function(t){
    return !isHuman(t.code)&&(!G.leader||t.code!==G.leader.code)&&canBid(t,price,G.current)&&botValuation(t,G.current)>=price;
@@ -850,6 +868,7 @@ function botMove(){
 function placeBid(t,price){
  G.bid=price;G.leader=t;G.timeLeft=Math.max(G.timeLeft,10);G.passes={};
  renderAuction();
+ saveSoloSession();
 }
 function userBid(){
  if(!G||G.paused||G.over||G.pendingRTM||!G.current)return;
@@ -885,6 +904,7 @@ function resolveLot(fastForward){
        if(former.code===G.myCode)showRTMPrompt();
        else addFeed("<b>"+former.code+"</b> ("+esc(ownerLabel(former.code))+") is deciding on an RTM for <b>"+esc(p.name)+"</b>…");
        renderAuction();
+       saveSoloSession(true);
              return;
      }
      if(!isHuman(former.code)&&price<=fairPrice(p.rating)*1.05&&Math.random()<0.6){
@@ -928,6 +948,7 @@ function showHammer(big,text){
 }
 function advance(delay){
  G.idx++;
+ saveSoloSession(true);
  if(delay===0){nextLot();return}
  setTimeout(function(){if(G&&!G.over)nextLot()},delay);
 }
@@ -1043,19 +1064,24 @@ function renderAuction(){
    else if(G.online){var np=serverNextPrice();bb.textContent="BID "+fmt(np);bb.className="";bb.disabled=!canBidServer(m,np,p)}
    else{bb.textContent="BID "+fmt(nextPrice());bb.className="";bb.disabled=!canBid(m,nextPrice(),p)}
  }
- $("passBtn").disabled=!!G.spectator;
+ $("passBtn").disabled=!!G.spectator||G.over;
  $("passBtn").style.display=G.online?"none":"";
  $("pauseBtn").style.display=G.online?"none":"";
- $("endBtn").style.display=G.online?"none":"";
+ $("pauseBtn").disabled=G.over;
+ $("endBtn").style.display=G.online&&!G.over?"none":"";
+ $("endBtn").textContent=G.over?"Build XI →":"End auction → Build XI";
  $("ffBtn").style.display=G.online?"none":"";
+ $("ffBtn").disabled=G.over;
  $("simBtn").style.display=G.online?"none":"";
+ $("simBtn").disabled=G.over;
+ if(G.over)$("bidBtn").disabled=true;
  $("takeoverBtn").style.display=G.online&&G.spectator?"":"none";
  $("quitBtn").textContent=G.online?"Leave room":"Restart";
  if(!p){
    $("lotSet").textContent=G.online?"Server room":"";
-   $("lotName").textContent="Waiting for the next lot…";
+   $("lotName").textContent=G.over?"Auction finished":"Waiting for the next lot…";
    $("lotMeta").innerHTML="";$("lotRating").textContent="–";
-   $("bidNow").textContent="₹– Cr";$("bidLeader").textContent="";
+   $("bidNow").textContent="₹– Cr";$("bidLeader").textContent=G.over?"Build your Playing XI below.":"";
    var bb2=$("bidBtn");bb2.textContent="Waiting…";bb2.className="";bb2.disabled=true;
  }
  renderTimer();
@@ -1161,9 +1187,11 @@ function xiProblems(xi){
 }
 function selectedXI(){return me().squad.filter(function(p){return G.xiSel[p.id]})}
 function showXI(){
+ $("setupScreen").classList.add("hidden");
  $("auctionScreen").classList.add("hidden");
  $("lobbyScreen").classList.add("hidden");
  $("xiScreen").classList.remove("hidden");
+ navTo("xi");
  $("xiTitle").textContent=G.spectator?me().code+" — Playing XI (spectating)":me().code+" — name your Playing XI";
  $("againBtn").textContent=G.online?"Leave room":"Play another auction";
  $("autoXiBtn").style.display=G.spectator?"none":"";
@@ -1173,6 +1201,7 @@ function showXI(){
  }
  renderXI();
  syncMyXI();
+ if(G.online)saveRoomSession();else saveSoloSession(true);
  window.scrollTo(0,0);
 }
 function syncMyXI(){
@@ -1217,6 +1246,7 @@ function renderXI(){
  var sold=soldEntries();
  $("xiSoldSummary").textContent="Players sold · "+sold.length;
  $("xiSoldList").innerHTML=soldListHTML(sold,false);
+ saveSoloSession();
 }
 function summaryText(){
  var m=me(),xi=G.finalXI&&G.finalXI.length?G.finalXI:autoXI(m),r=G.finalRating||rateXI(xi,m);
@@ -1250,22 +1280,22 @@ function downloadCard(){
 }
 
 /* ---------- wiring ---------- */
-$("startBtn").onclick=function(){startAuction()};
+$("startBtn").onclick=function(){if(typeof NET!=="undefined"&&NET.busy)return;startAuction()};
 $("bidBtn").onclick=userBid;
 $("passBtn").onclick=function(){
  if(!G||G.over||G.spectator||G.online)return;
- G.timeLeft=Math.min(G.timeLeft,5);toast("Passed — lot will close quickly unless bots keep bidding.");renderTimer();
+ G.timeLeft=Math.min(G.timeLeft,5);toast("Passed — lot will close quickly unless bots keep bidding.");renderTimer();saveSoloSession(true);
 };
 $("takeoverBtn").onclick=function(){
  if(!G||!G.online||!G.spectator)return;
- NET.picking=true;showLobby();
+ NET.picking=true;NAV.hold=null;showLobby();saveRoomSession();
 };
 $("ffBtn").onclick=fastForwardLot;
 $("simBtn").onclick=function(){simulate(10)};
-$("pauseBtn").onclick=function(){if(!G||G.online)return;G.paused=!G.paused;$("pauseBtn").textContent=G.paused?"Resume":"Pause";renderTimer()};
-$("endBtn").onclick=function(){if(G&&!G.over&&!G.online){clearInterval(G.tickTimer);clearTimeout(G.botTimer);finishAuction()}};
-$("quitBtn").onclick=function(){if(G&&G.online)leaveRoom();else location.reload()};
-$("againBtn").onclick=function(){if(G&&G.online)leaveRoom();else location.reload()};
+$("pauseBtn").onclick=function(){if(!G||G.online||G.over)return;G.paused=!G.paused;$("pauseBtn").textContent=G.paused?"Resume":"Pause";renderTimer();if(!G.paused&&!G.pendingRTM)scheduleBot();saveSoloSession(true)};
+$("endBtn").onclick=function(){if(!G)return;if(G.over){NAV.hold=null;showXI();return}if(!G.online){clearInterval(G.tickTimer);clearTimeout(G.botTimer);finishAuction()}};
+$("quitBtn").onclick=function(){if(G&&G.online)leaveRoom();else goHomeButton()};
+$("againBtn").onclick=function(){if(G&&G.online)leaveRoom();else leaveToMain({})};
 $("autoXiBtn").onclick=function(){if(G.spectator)return;G.xiSel={};autoXI(me()).forEach(function(p){G.xiSel[p.id]=1});renderXI();syncMyXI()};
 $("cardBtn").onclick=downloadCard;
 $("copyBtn").onclick=function(){
@@ -1523,6 +1553,7 @@ function requireOnline(){
  roomsUnavailable();initOnline();return false;
 }
 function resetSession(){
+ if(typeof NAV!=="undefined")NAV.hold=null;
  if(NET.chan&&NET.sb){try{NET.sb.removeChannel(NET.chan)}catch(e){}}
  clearInterval(NET.heartbeatTimer);
  NET.chan=null;NET.code=null;NET.myTeam=null;NET.viewTeam=null;NET.spectate=false;NET.picking=false;
@@ -1553,9 +1584,10 @@ async function createRoom(){
    startRoomSession();
    if(claim.data&&claim.data.state&&(!claimOk||lotSeconds(claim.data.state)===sel.timer))applyState(claim.data.state);
    else heartbeatNow();
+   saveRoomSession();
  }finally{NET.busy=false;$("createRoomBtn").disabled=false}
 }
-async function joinRoom(code,spectate,meta){
+async function joinRoom(code,spectate,meta,restore){
  if(!requireOnline()||NET.busy)return;
  code=(code||"").trim().toUpperCase();
  if(code.length!==6){toast("Enter the 6-character room code.");return}
@@ -1563,12 +1595,14 @@ async function joinRoom(code,spectate,meta){
  try{
    resetSession();
    /* Joining never reads sel.mode / sel.len / sel.team: the room's own
-      mode and length (public-list meta, then the rooms row / state) rule. */
-   NET.name=myName(spectate?"Spectator":"Guest");
-   NET.code=code;NET.spectate=!!spectate;NET.picking=!spectate;
-   if(meta){NET.mode=meta.mode||null;NET.lenLabel=meta.length||null;NET.len=parseLength(meta.length);
-     NET.visibility=meta.visibility||"public"}
-   toast(spectate?"Joining room "+code+" as spectator…":"Joining room "+code+"…");
+      mode and length (public-list meta, then the rooms row / state) rule.
+      A restore (refresh recovery) reuses the saved name and franchise. */
+   NET.name=restore&&restore.name?restore.name:myName(spectate?"Spectator":"Guest");
+   NET.code=code;
+   NET.spectate=restore?!!restore.spectate&&!restore.team:!!spectate;
+   NET.picking=restore?!restore.team&&!restore.spectate:!spectate;
+   NET.viewTeam=restore&&restore.viewTeam?restore.viewTeam:null;
+   toast(restore?"Rejoining room "+code+"…":spectate?"Joining room "+code+" as spectator…":"Joining room "+code+"…");
    var state=null,row=null;
    try{
      var q=await NET.sb.from("rooms").select("code,mode,length,visibility,status,host_name,state").eq("code",code).maybeSingle();
@@ -1581,19 +1615,68 @@ async function joinRoom(code,spectate,meta){
    }else{
      var hb=await rpcCall("heartbeat",{p_code:code,p_franchise:"",p_name:NET.name});
      if(hb.data&&hb.data.teams)state=hb.data;
-     else if(hb.error){roomsUnavailable();resetSession();return}
+     else if(hb.error){
+       /* Connection problem, not proof the room is gone: keep the saved
+          session so the next refresh can try rejoining again. */
+       roomsUnavailable();resetSession();
+       if(restore){showMainScreen();jumpHistoryHome()}
+       return;
+     }
    }
-   if(!state||!state.teams){toast("Room "+code+" not found — check the code.");resetSession();refreshPublicRooms();return}
+   if(!state||!state.teams){
+     resetSession();refreshPublicRooms();
+     if(restore){
+       clearSavedSession();showMainScreen();jumpHistoryHome();
+       toast("That room has closed — you're back on the main screen.");
+     }else toast("Room "+code+" not found — check the code.");
+     return;
+   }
    if(state.mode==="mini"||state.mode==="mega")NET.mode=state.mode;
    try{ /* exact shuffled pool order for the remaining-players list */
      var cq=await NET.sb.from("rooms").select("config").eq("code",code).maybeSingle();
      if(cq&&cq.data)setRoomQueueFromConfig(cq.data.config,NET.mode);
    }catch(e){}
+   var restoreNote=null;
+   if(restore&&restore.team){
+     var holder=state.players?state.players[restore.team]:null;
+     if(holder&&holder.name!==NET.name&&isPresent(holder)){
+       /* Someone took the franchise while this player was away. */
+       NET.myTeam=null;NET.viewTeam=restore.team;
+       if(state.status==="finished"){NET.spectate=true;NET.picking=false}
+       else{NET.spectate=false;NET.picking=true;
+         restoreNote="Your franchise was taken while you were away — pick another or spectate."}
+     }else{
+       var claim=await rpcCall("claim_franchise",{p_code:code,p_franchise:restore.team,p_name:NET.name});
+       if(claim.error){
+         /* Presence heartbeat will keep the franchise marked present. */
+         NET.myTeam=restore.team;NET.viewTeam=restore.team;NET.spectate=false;NET.picking=false;
+       }else if(claim.data&&claim.data.ok){
+         NET.myTeam=restore.team;NET.viewTeam=restore.team;NET.spectate=false;NET.picking=false;
+         if(claim.data.state)state=claim.data.state;
+       }else{
+         NET.myTeam=null;NET.viewTeam=restore.team;
+         NET.spectate=state.status==="finished";NET.picking=state.status!=="finished";
+         restoreNote="Your franchise was taken while you were away — pick another or spectate.";
+       }
+     }
+   }
+   if(restore){
+     /* Land back on the screen the refresh interrupted, even if the room
+        has since moved on (lobby view of a live room, final auction view). */
+     if(restore.screen==="lobby"&&((state.status==="live"&&!NET.picking)||state.status==="finished"))NAV.hold="lobby";
+     else if(restore.screen==="auction"&&state.status==="finished")NAV.hold="auction";
+   }
    startRoomSession();
    applyState(state);
+   saveRoomSession();
+   if(restoreNote)toast(restoreNote);
+   else if(restore)toast("Welcome back — you rejoined room "+code+".");
  }finally{NET.busy=false}
 }
 function startRoomSession(){
+ /* Re-entering a room screen (Back/forward, restore) must never stack a
+    second heartbeat loop or channel on top of the running one. */
+ if(NET.joined&&NET.heartbeatTimer){heartbeatNow();return}
  NET.joined=true;
  subscribeRoom();
  loadChat();
@@ -1666,19 +1749,24 @@ async function claimSelected(){
  if(res.error){roomsUnavailable();return}
  if(res.data&&res.data.error){toast(friendlyError(res.data.error));heartbeatNow();return}
  NET.myTeam=team;NET.viewTeam=team;NET.spectate=false;NET.picking=false;NET.lobbyPick=null;NET.lobbySig=null;
+ NAV.hold=null;
  toast("You are running "+team+".");
  if(res.data&&res.data.state)applyState(res.data.state);else heartbeatNow();
+ saveRoomSession();
 }
 function spectateFromLobby(){
- NET.myTeam=null;NET.spectate=true;NET.picking=false;
+ NET.myTeam=null;NET.spectate=true;NET.picking=false;NAV.hold=null;
  if(NET.state)applyState(NET.state);
+ saveRoomSession();
 }
 async function startOnlineAuction(){
  if(!NET.code)return;
  var res=await rpcCall("start_room",{p_code:NET.code,p_name:NET.name});
  if(res.error){roomsUnavailable();return}
  if(res.data&&res.data.error){toast(friendlyError(res.data.error));heartbeatNow();return}
+ NAV.hold=null;
  if(res.data&&res.data.state)applyState(res.data.state);else heartbeatNow();
+ saveRoomSession();
 }
 async function serverBid(){
  if(!G||!G.online||G.spectator||!NET.myTeam||!NET.state||!NET.state.lot||NET.state.rtm)return;
@@ -1695,17 +1783,14 @@ async function answerRTMOnline(use){
  if(res.data&&res.data.error)toast(friendlyError(res.data.error));
  heartbeatNow();
 }
-function leaveRoom(silent){
+function leaveRoom(silent,opts){
+ opts=opts||{};
  resetSession();
  G=null;
- $("lobbyScreen").classList.add("hidden");
- $("auctionScreen").classList.add("hidden");
- $("xiScreen").classList.add("hidden");
- $("rtmOverlay").classList.add("hidden");
- $("setupScreen").classList.remove("hidden");
- updateChatVisibility();
+ clearSavedSession();
+ showMainScreen();
  refreshPublicRooms();
- window.scrollTo(0,0);
+ if(!opts.fromPopstate)jumpHistoryHome();
  if(!silent)toast("You left the room. It stays live on the server.");
 }
 /* ---------- rendering server state through the existing screens ---------- */
@@ -1778,6 +1863,10 @@ function applyState(state){
    G.spectator=!NET.myTeam;
    trackRoomStart(status);
    $("rtmOverlay").classList.add("hidden");
+   /* Back-navigation hold: the player stepped back to the lobby or the
+      final auction screen — heartbeats must not bounce them to the XI. */
+   if(NAV.hold==="lobby"){showLobby();saveRoomSession();return}
+   if(NAV.hold==="auction"){renderOnlineAuction();saveRoomSession();return}
    if(!NET.xiShown){
      NET.xiShown=true;
      showXI();
@@ -1788,21 +1877,27 @@ function applyState(state){
          {mode:G.mode,len:G.len,franchise:G.myCode,room:"spectator"});
      }
    }
+   saveRoomSession();
    return;
  }
  NET.xiShown=false;
  if(status==="live"&&!NET.picking)trackRoomStart(status);
- if(NET.picking||status==="lobby"){
+ if(NET.picking||status==="lobby"||NAV.hold==="lobby"){
    $("rtmOverlay").classList.add("hidden");
    showLobby();
+   saveRoomSession();
    return;
  }
- /* live auction */
+ renderOnlineAuction();
+ saveRoomSession();
+}
+function renderOnlineAuction(){
  var wasHidden=$("auctionScreen").classList.contains("hidden");
  $("setupScreen").classList.add("hidden");
  $("lobbyScreen").classList.add("hidden");
  $("xiScreen").classList.add("hidden");
  $("auctionScreen").classList.remove("hidden");
+ navTo("auction");
  if(wasHidden)window.scrollTo(0,0);
  $("auctionTitle").textContent=(NET.mode==="mini"?"Mini Auction 2027":"Mega Auction")+" · "+G.myCode+(G.spectator?" (spectating)":"");
  $("rtmPill").style.display=NET.mode==="mega"?"":"none";
@@ -1811,7 +1906,7 @@ function applyState(state){
  updateRoomBanner();
  renderTimerControls();
  renderAuction();
- if(pendingRTM&&pendingRTM.formerCode===NET.myTeam)showRTMPrompt();
+ if(G.pendingRTM&&G.pendingRTM.formerCode===NET.myTeam)showRTMPrompt();
  else $("rtmOverlay").classList.add("hidden");
 }
 function trackRoomStart(status){
@@ -1826,6 +1921,7 @@ function showLobby(){
  $("auctionScreen").classList.add("hidden");
  $("xiScreen").classList.add("hidden");
  $("lobbyScreen").classList.remove("hidden");
+ navTo("lobby");
  renderLobby();
  if(wasHidden)window.scrollTo(0,0);
 }
@@ -1867,10 +1963,19 @@ function renderLobby(){
  $("spectateLobbyBtn").classList.toggle("hidden",NET.spectate&&!NET.myTeam&&!NET.picking);
  $("lobbyTeamRow").style.display=options.length?"":"none";
  var canStart=status==="lobby"&&(NET.isHost||!hostPresent(state));
- $("startOnlineBtn").classList.toggle("hidden",!canStart);
+ var startBtn=$("startOnlineBtn");
+ if(status==="live"&&!NET.picking){
+   /* Stepped back to the lobby mid-auction: offer the way forward again. */
+   startBtn.classList.remove("hidden");startBtn.textContent="Return to auction →";
+ }else if(status==="finished"){
+   startBtn.classList.remove("hidden");startBtn.textContent="Playing XI →";
+ }else{
+   startBtn.classList.toggle("hidden",!canStart);startBtn.textContent="Start the auction →";
+ }
  var owners=Object.keys(state.players||{}).filter(function(c){return isPresent(state.players[c])}).length;
  $("lobbyStatus").textContent=
-   status==="live"?(NET.picking?"The auction is live — take an AI-run franchise to join mid-game, or spectate."
+   status==="finished"?"The auction has finished."
+   :status==="live"?(NET.picking?"The auction is live — take an AI-run franchise to join mid-game, or spectate."
      :"The auction is live.")
    :NET.isHost?owners+" owner(s) in. AI bots will run the other "+(10-owners)+" franchise(s). Start whenever you are ready — the room stays live on the server even if you leave."
    :canStart?"The host is away — you can start the auction."
@@ -1920,7 +2025,12 @@ $("createRoomBtn").onclick=createRoom;
 $("joinRoomBtn").onclick=function(){joinRoom($("roomCodeInput").value,false)};
 $("spectateBtn").onclick=function(){joinRoom($("roomCodeInput").value,true)};
 $("roomCodeInput").addEventListener("keydown",function(e){if(e.key==="Enter")joinRoom($("roomCodeInput").value,false)});
-$("startOnlineBtn").onclick=startOnlineAuction;
+$("startOnlineBtn").onclick=function(){
+ var status=NET.state?NET.state.status:"lobby";
+ if(status==="live"&&!NET.picking){NAV.hold=null;applyState(NET.state);saveRoomSession();return}
+ if(status==="finished"){NAV.hold=null;NET.xiShown=true;showXI();saveRoomSession();return}
+ startOnlineAuction();
+};
 $("claimBtn").onclick=claimSelected;
 $("spectateLobbyBtn").onclick=spectateFromLobby;
 $("lobbyTeamSelect").onchange=function(){NET.lobbyPick=$("lobbyTeamSelect").value||null;renderLobby()};
@@ -2058,6 +2168,415 @@ if(window.matchMedia("(max-width:760px)").matches){
 }
 updateChatVisibility();
 initOnline();
+</script>
+<script>
+"use strict";
+/* ---------- navigation (Home + browser Back) and refresh recovery ----------
+   One versioned localStorage entry holds either the solo game snapshot or
+   the room identity (code/name/franchise); the server holds room state.
+   Every app screen pushes a history entry, so Back steps through screens
+   instead of leaving the site; Back from the main screen exits as normal. */
+var SESSION_KEY="ipl-arena-session";
+var NAV={screen:"main",index:0,hold:null,suppressPush:false,homeJump:false,confirmYes:null,confirmNo:null};
+var lastRoomSaveSig="";
+function navState(screen,index){return{iplScreen:screen,iplIndex:index}}
+function navTo(screen){
+ if(NAV.screen===screen)return;
+ NAV.screen=screen;
+ if(NAV.suppressPush)return;
+ NAV.index+=1;
+ try{history.pushState(navState(screen,NAV.index),"")}catch(e){}
+}
+function jumpHistoryHome(){
+ if(NAV.index>0){
+   NAV.homeJump=true;
+   try{history.go(-NAV.index)}catch(e){NAV.homeJump=false}
+ }
+ NAV.index=0;
+}
+function clearSavedSession(){
+ try{localStorage.removeItem(SESSION_KEY)}catch(e){}
+ lastRoomSaveSig="";
+}
+function readSavedSession(){
+ try{
+   var raw=localStorage.getItem(SESSION_KEY);
+   if(!raw)return null;
+   var s=JSON.parse(raw);
+   return s&&s.v===1?s:null;
+ }catch(e){return null}
+}
+function writeSavedSession(s){
+ try{localStorage.setItem(SESSION_KEY,JSON.stringify(s))}catch(e){}
+}
+function showMainScreen(){
+ NAV.screen="main";NAV.hold=null;
+ $("setupScreen").classList.remove("hidden");
+ $("lobbyScreen").classList.add("hidden");
+ $("auctionScreen").classList.add("hidden");
+ $("xiScreen").classList.add("hidden");
+ $("rtmOverlay").classList.add("hidden");
+ var banner=$("roomBanner");if(banner)banner.classList.add("hidden");
+ if(typeof updateChatVisibility==="function")updateChatVisibility();
+ window.scrollTo(0,0);
+}
+function leaveToMain(opts){
+ opts=opts||{};
+ if(typeof NET!=="undefined"&&NET.code){leaveRoom(!!opts.silent,opts);return}
+ if(G&&!G.online){clearInterval(G.tickTimer);clearTimeout(G.botTimer)}
+ G=null;
+ clearSavedSession();
+ showMainScreen();
+ if(!opts.fromPopstate)jumpHistoryHome();
+ if(typeof refreshPublicRooms==="function")refreshPublicRooms();
+}
+function needsLeaveConfirm(prevScreen){
+ var screen=prevScreen||NAV.screen;
+ if(screen!=="auction")return false;
+ if(typeof NET!=="undefined"&&NET.code)
+   return !!(NET.state&&NET.state.status==="live");
+ return !!(G&&!G.online&&!G.over&&G.phase==="auction");
+}
+function showLeaveConfirm(yes,no){
+ NAV.confirmYes=yes;NAV.confirmNo=no;
+ if(G&&!G.online)G.navPaused=true; /* solo clock waits while deciding */
+ $("homeConfirmOverlay").classList.remove("hidden");
+ $("stayBtn").focus();
+}
+function closeLeaveConfirm(confirmed){
+ var yes=NAV.confirmYes,no=NAV.confirmNo;
+ NAV.confirmYes=NAV.confirmNo=null;
+ $("homeConfirmOverlay").classList.add("hidden");
+ if(G&&!G.online){
+   G.navPaused=false;
+   if(!confirmed&&!G.over&&G.phase==="auction"&&!G.pendingRTM)scheduleBot();
+ }
+ if(confirmed){if(yes)yes()}else if(no)no();
+}
+$("stayBtn").onclick=function(){closeLeaveConfirm(false)};
+$("leaveHomeBtn").onclick=function(){closeLeaveConfirm(true)};
+$("homeConfirmOverlay").addEventListener("click",function(e){
+ if(e.target===this)closeLeaveConfirm(false);
+});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&!$("homeConfirmOverlay").classList.contains("hidden"))
+   closeLeaveConfirm(false);
+});
+function goHomeButton(){
+ if(typeof NET!=="undefined"&&NET.busy)return;
+ if(NAV.screen==="main"&&!(typeof NET!=="undefined"&&NET.code)&&!G){
+   window.scrollTo(0,0);return;
+ }
+ if(needsLeaveConfirm()){
+   showLeaveConfirm(function(){leaveToMain({})},null);
+   return;
+ }
+ leaveToMain({});
+}
+$("homeBtn").onclick=goHomeButton;
+
+/* ---------- solo snapshot (player ids only; data rehydrates locally) ---------- */
+var PLAYER_BY_ID=null;
+function playerById(id){
+ if(!PLAYER_BY_ID){
+   PLAYER_BY_ID={};
+   parsePlayers().concat(MINI_POOL_PLAYERS).concat(MINI_RETAINED_PLAYERS)
+     .forEach(function(p){PLAYER_BY_ID[p.id]=p});
+ }
+ return PLAYER_BY_ID[id]||null;
+}
+function packPlayer(p){
+ return[p.id,p.price||0,p.retained?1:0,p.tradedIn?1:0,p.rtm?1:0,p.accelerated?1:0];
+}
+function unpackPlayer(a){
+ var base=playerById(a[0]);
+ if(!base)return null;
+ var p=Object.assign({},base,{price:a[1]||0});
+ if(a[2])p.retained=true;
+ if(a[3])p.tradedIn=true;
+ if(a[4])p.rtm=true;
+ if(a[5])p.accelerated=true;
+ return p;
+}
+var lastSoloSaveAt=0,soloSaveTimer=null;
+function saveSoloSession(force){
+ if(!G||G.online)return;
+ var now=Date.now();
+ if(!force&&now-lastSoloSaveAt<400){
+   if(!soloSaveTimer)soloSaveTimer=setTimeout(function(){
+     soloSaveTimer=null;saveSoloSession(true);
+   },450);
+   return;
+ }
+ if(soloSaveTimer){clearTimeout(soloSaveTimer);soloSaveTimer=null}
+ lastSoloSaveAt=now;
+ lastRoomSaveSig="";
+ try{
+   var pend=G.pendingRTM?{
+     playerId:G.pendingRTM.player.id,
+     winnerCode:G.pendingRTM.winner?G.pendingRTM.winner.code:null,
+     price:G.pendingRTM.price,formerCode:G.pendingRTM.formerCode,
+     remainingMs:Math.max(0,(G.pendingRTM.deadline||0)-now)}:null;
+   writeSavedSession({v:1,kind:"solo",savedAt:now,
+     screen:NAV.screen==="xi"?"xi":"auction",
+     game:{
+       mode:G.mode,len:G.len,myCode:G.myCode,owner:G.owner,
+       idx:G.idx,queueLen:G.queueLen,
+       queue:G.queue.map(function(l){return[l.player.id,l.set]}),
+       teams:G.teams.map(function(t){return{code:t.code,purse:t.purse,rtm:t.rtm,
+         spent:t.spent,squad:t.squad.map(packPlayer)}}),
+       currentId:G.current?G.current.id:null,currentSet:G.currentSet,
+       bid:G.bid,leaderCode:G.leader?G.leader.code:null,
+       timeLeft:G.timeLeft,paused:!!G.paused,over:!!G.over,phase:G.phase,
+       feed:(G.feed||[]).slice(0,60),
+       sold:(G.sold||[]).map(function(s){return[s.player.id,s.team,s.price,s.rtm?1:0]}),
+       unsold:(G.unsold||[]).map(function(p){return p.id}),
+       pendingRTM:pend,xiSel:G.xiSel||{},humans:G.humans||{},
+       hammer:!!G.hammer
+     }});
+ }catch(e){}
+}
+function restoreSoloSession(saved){
+ var g=saved.game;
+ if(!g||!Array.isArray(g.queue)||!Array.isArray(g.teams)||g.teams.length!==10)return false;
+ if(!TEAMS.some(function(t){return t.code===g.myCode}))return false;
+ var queue=[],i,p;
+ for(i=0;i<g.queue.length;i++){
+   p=playerById(g.queue[i][0]);
+   if(!p)return false;
+   queue.push({player:p,set:String(g.queue[i][1]||"")});
+ }
+ var teams=[];
+ for(i=0;i<TEAMS.length;i++){
+   var meta=TEAMS[i];
+   var snap=g.teams.filter(function(t){return t.code===meta.code})[0];
+   if(!snap||!Array.isArray(snap.squad))return false;
+   var squad=[];
+   for(var j=0;j<snap.squad.length;j++){
+     p=unpackPlayer(snap.squad[j]);
+     if(!p)return false;
+     squad.push(p);
+   }
+   teams.push({code:meta.code,name:meta.name,color:meta.color,style:meta.style,
+     aggro:meta.aggro,purse:snap.purse||0,rtm:snap.rtm||0,spent:snap.spent||0,squad:squad});
+ }
+ var sold=[];
+ for(i=0;i<(g.sold||[]).length;i++){
+   p=playerById(g.sold[i][0]);
+   if(!p)return false;
+   sold.push({player:p,team:g.sold[i][1],price:g.sold[i][2],rtm:!!g.sold[i][3]});
+ }
+ sel.mode=g.mode==="mega"?"mega":"mini";
+ sel.len=g.len||70;
+ sel.team=g.myCode;
+ $("ownerName").value=g.owner&&g.owner!=="You"?g.owner:"";
+ renderSetup();
+ var idx=Math.max(0,Math.min(parseInt(g.idx,10)||0,queue.length));
+ var elapsed=Math.max(0,(Date.now()-(saved.savedAt||Date.now()))/1000);
+ var timeLeft=typeof g.timeLeft==="number"?g.timeLeft:15;
+ if(!g.paused&&!g.over)
+   timeLeft=Math.max(3,Math.min(15,timeLeft-elapsed)); /* small grace to reorient */
+ var phase=g.phase==="xi"?"xi":"auction";
+ G={mode:sel.mode,len:sel.len,myCode:g.myCode,owner:g.owner||"You",teams:teams,
+   queue:queue,queueLen:g.queueLen||queue.length,upcoming:null,idx:idx,
+   current:null,currentSet:g.currentSet||"",bid:g.bid||0,leader:null,
+   timeLeft:timeLeft,paused:!!g.paused,over:!!g.over||phase==="xi",
+   feed:Array.isArray(g.feed)?g.feed:[],sold:sold,
+   unsold:(g.unsold||[]).map(function(id){return playerById(id)}).filter(Boolean),
+   botTimer:null,tickTimer:null,pendingRTM:null,xiSel:g.xiSel||{},
+   humans:g.humans||{},online:false,isHost:false,spectator:false,
+   roomCode:null,passes:{},hammer:g.hammer?{big:"",text:""}:null,
+   xiByTeam:{},tickCount:0,phase:phase,navPaused:false};
+ G.leader=g.leaderCode?teamByCode(g.leaderCode)||null:null;
+ if(g.pendingRTM){
+   p=playerById(g.pendingRTM.playerId);
+   if(p)G.pendingRTM={player:p,winner:teamByCode(g.pendingRTM.winnerCode)||null,
+     price:g.pendingRTM.price,formerCode:g.pendingRTM.formerCode,
+     deadline:Date.now()+Math.max(5000,(g.pendingRTM.remainingMs||25000)-elapsed*1000)};
+ }
+ G.current=idx<queue.length?queue[idx].player:(queue.length?queue[queue.length-1].player:null);
+ if(!G.currentSet&&idx<queue.length)G.currentSet=queue[idx].set;
+ $("auctionTitle").textContent=(sel.mode==="mini"?"Mini Auction 2027":"Mega Auction")+" · "+g.myCode;
+ $("rtmPill").style.display=sel.mode==="mega"?"":"none";
+ $("mySquadTitle").textContent=g.myCode+" squad";
+ updateRoomBanner();
+ renderFeed();
+ if(saved.screen==="xi"&&phase==="xi"){
+   showXI();
+ }else{
+   $("setupScreen").classList.add("hidden");
+   $("lobbyScreen").classList.add("hidden");
+   $("xiScreen").classList.add("hidden");
+   $("auctionScreen").classList.remove("hidden");
+   navTo("auction");
+   $("pauseBtn").textContent=G.paused?"Resume":"Pause";
+   if(phase==="auction"){
+     if(G.hammer){
+       /* Refreshed during the SOLD/UNSOLD pause: idx already points at
+          the next lot, so simply move on. */
+       G.hammer=null;$("hammer").classList.add("hidden");
+       nextLot();
+     }else{
+       renderAuction();
+       G.tickTimer=setInterval(tick,100);
+       if(G.pendingRTM){
+         if(G.pendingRTM.formerCode===G.myCode)showRTMPrompt();
+       }else scheduleBot();
+     }
+   }else renderAuction();
+ }
+ saveSoloSession(true);
+ toast("Welcome back — your auction was restored.");
+ return true;
+}
+
+/* ---------- room session (identity only; server holds the state) ---------- */
+function saveRoomSession(){
+ if(typeof NET==="undefined"||!NET.code)return;
+ var screen=NAV.screen!=="main"?NAV.screen
+   :(NET.picking?"lobby":(NET.state&&NET.state.status==="finished"?"xi":"auction"));
+ var s={v:1,kind:"room",savedAt:Date.now(),screen:screen,code:NET.code,
+   name:NET.name||myName("Guest"),team:NET.myTeam||null,
+   viewTeam:NET.viewTeam||null,spectate:!!NET.spectate&&!NET.myTeam,
+   picking:!!NET.picking};
+ var sig=JSON.stringify([s.screen,s.code,s.name,s.team,s.viewTeam,s.spectate,s.picking]);
+ if(sig===lastRoomSaveSig)return;
+ lastRoomSaveSig=sig;
+ writeSavedSession(s);
+}
+
+/* ---------- browser Back / forward ---------- */
+function activeSession(){
+ return !!((typeof NET!=="undefined"&&NET.code)||G);
+}
+function renderNavScreen(target){
+ NAV.suppressPush=true;
+ try{
+   if(typeof NET!=="undefined"&&NET.code){
+     if(target==="lobby"){
+       if(NET.state&&NET.state.status==="live"&&!NET.myTeam)NET.picking=true;
+       NAV.hold=NET.state&&((NET.state.status==="live"&&!NET.picking)||
+         NET.state.status==="finished")?"lobby":null;
+       if(NET.state)applyState(NET.state);else showLobby();
+     }else if(target==="auction"){
+       NET.picking=false;
+       NAV.hold=NET.state&&NET.state.status==="finished"?"auction":null;
+       if(NET.state)applyState(NET.state);
+     }else if(target==="xi"){
+       NAV.hold=null;NET.picking=false;
+       if(NET.state&&NET.state.status==="finished"){NET.xiShown=true;showXI()}
+       else if(NET.state)applyState(NET.state);
+     }
+   }else if(G){
+     if(target==="xi"&&G.over){
+       NAV.hold=null;showXI();
+     }else{
+       NAV.hold=G.phase==="xi"?"auction":null;
+       $("setupScreen").classList.add("hidden");
+       $("lobbyScreen").classList.add("hidden");
+       $("xiScreen").classList.add("hidden");
+       $("auctionScreen").classList.remove("hidden");
+       NAV.screen="auction";
+       renderAuction();
+     }
+   }
+ }finally{NAV.suppressPush=false}
+ if(typeof NET!=="undefined"&&NET.code)saveRoomSession();
+ else saveSoloSession(true);
+}
+window.addEventListener("popstate",function(e){
+ var st=e.state;
+ if(!st||!st.iplScreen)return;
+ var target=st.iplScreen,prev=NAV.screen;
+ NAV.index=typeof st.iplIndex==="number"?st.iplIndex:0;
+ if(target==="main"&&prev!=="main"&&typeof NET!=="undefined"&&NET.busy){
+   /* A room rejoin is still in flight; stay put until it lands. */
+   try{history.forward()}catch(err){}
+   return;
+ }
+ if(target==="main"){
+   if(NAV.homeJump){
+     NAV.homeJump=false;NAV.screen="main";showMainScreen();return;
+   }
+   if(activeSession()&&needsLeaveConfirm(prev)){
+     /* Stay on the auction screen until the player decides; cancelling
+        steps forward again to the entry Back just left. */
+     showLeaveConfirm(
+       function(){leaveToMain({fromPopstate:true})},
+       function(){try{history.forward()}catch(err){}});
+     return;
+   }
+   if(activeSession())leaveToMain({fromPopstate:true});
+   else{NAV.screen="main";showMainScreen()}
+   return;
+ }
+ if(!activeSession()){
+   /* Forward into a screen whose game/room was already left: retire the
+      entry and step back to the main screen. */
+   try{history.replaceState(navState("main",NAV.index),"")}catch(err){}
+   NAV.screen="main";showMainScreen();
+   if(NAV.index>0){try{history.back()}catch(err){}}
+   return;
+ }
+ NAV.screen=target;
+ renderNavScreen(target);
+});
+window.addEventListener("pagehide",function(){
+ if(typeof NET!=="undefined"&&NET.code)saveRoomSession();
+ else saveSoloSession(true);
+});
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden)return;
+ if(typeof NET!=="undefined"&&NET.code)saveRoomSession();
+ else saveSoloSession(true);
+});
+
+/* ---------- load: seed history, then restore any saved session ---------- */
+(function initNavigation(){
+ var st=null;
+ try{st=history.state}catch(e){}
+ if(st&&st.iplScreen){
+   NAV.screen=st.iplScreen;
+   NAV.index=typeof st.iplIndex==="number"?st.iplIndex:0;
+ }else{
+   NAV.screen="main";NAV.index=0;
+   try{history.replaceState(navState("main",0),"")}catch(e){}
+ }
+ var saved=readSavedSession();
+ if(!saved){
+   if(NAV.screen!=="main"){
+     NAV.screen="main";NAV.index=0;
+     try{history.replaceState(navState("main",0),"")}catch(e){}
+   }
+   showMainScreen();
+   return;
+ }
+ if(saved.kind==="solo"){
+   if(!restoreSoloSession(saved)){
+     clearSavedSession();
+     NAV.screen="main";NAV.index=0;
+     try{history.replaceState(navState("main",0),"")}catch(e){}
+     showMainScreen();
+     toast("Your saved auction couldn't be restored.");
+   }
+   return;
+ }
+ if(saved.kind==="room"&&saved.code){
+   if(!NET.sb){
+     /* Keep the saved session: rooms may be back on the next refresh. */
+     NAV.screen="main";
+     try{history.replaceState(navState("main",NAV.index),"")}catch(e){}
+     showMainScreen();
+     toast("Online rooms are unavailable right now — solo vs AI still works.");
+     return;
+   }
+   $("ownerName").value=saved.name||"";
+   joinRoom(saved.code,!!saved.spectate,null,saved);
+   return;
+ }
+ clearSavedSession();
+ showMainScreen();
+})();
 </script>
 </body>
 </html>
