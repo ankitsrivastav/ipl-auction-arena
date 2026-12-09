@@ -300,7 +300,7 @@ select{min-height:38px;border-radius:9px;border:1px solid var(--line);background
         <h2>Online rooms</h2>
         <span class="pill" id="netStatus">Checking connection…</span>
       </div>
-      <p class="online-desc">Uses your name, mode, length and franchise above. Rooms run on the server — public rooms stay listed, anyone can join mid-game, and the auction finishes even if the host leaves.</p>
+      <p class="online-desc">Creating a room uses your name, mode, length and franchise above. Joining a room uses that room's own mode and length — your selections above don't matter, you just pick a franchise after joining. Rooms run on the server — public rooms stay listed, anyone can join mid-game, and the auction finishes even if the host leaves.</p>
       <div class="online-grid">
         <div>
           <span class="lab">Create a room</span>
@@ -349,16 +349,16 @@ select{min-height:38px;border-radius:9px;border:1px solid var(--line);background
         <button id="copyCodeBtn" type="button">Copy code</button>
         <button id="copyInviteBtn" type="button">Copy invite text</button>
       </div>
-      <span class="lab">In the room</span>
-      <div id="lobbyMembers"></div>
       <div id="lobbyTeamRow">
-        <label class="lab" for="lobbyTeamSelect">Pick your franchise</label>
+        <label class="lab" for="lobbyTeamSelect" id="lobbyPickLabel">Choose your franchise to join</label>
         <select id="lobbyTeamSelect"></select>
       </div>
       <div class="sub-actions" style="justify-content:flex-start">
-        <button id="claimBtn" type="button">Take this franchise</button>
+        <button id="claimBtn" type="button" disabled>Take this franchise</button>
         <button id="spectateLobbyBtn" type="button">Spectate instead</button>
       </div>
+      <span class="lab">In the room</span>
+      <div id="lobbyMembers"></div>
       <button class="cta hidden" id="startOnlineBtn" type="button">Start the auction →</button>
       <p id="lobbyStatus" style="color:var(--muted);margin:14px 0 0;font-weight:600"></p>
       <div class="sub-actions" style="justify-content:flex-start">
@@ -704,7 +704,7 @@ function nextLot(){
  scheduleBot();
 }
 function tick(){
- if(!G||G.over)return;
+ if(!G||G.over||G.online)return; /* online countdowns come from the server deadline, never a local decrement */
  if(G.pendingRTM){
    if(G.pendingRTM.deadline&&Date.now()>G.pendingRTM.deadline)decideRTM(false);
    return;
@@ -714,7 +714,23 @@ function tick(){
  renderTimer();
  if(G.timeLeft<=0)resolveLot(false);
 }
+/* Server deadlines may arrive as epoch ms, epoch seconds, or an ISO string. */
+function serverDeadlineMs(v){
+ if(v===null||v===undefined||v==="")return 0;
+ var n=Number(v);
+ if(isFinite(n)&&n>0)return n<1000000000000?n*1000:n;
+ var t=Date.parse(v);return isFinite(t)?t:0;
+}
+/* Remaining time for a room lot / RTM, computed fresh from the server
+   state's deadline on every call — identical on every connected screen. */
+function onlineTimeLeft(){
+ if(!G||!G.online||typeof NET==="undefined"||!NET.state)return null;
+ var src=(NET.state.rtm&&NET.state.rtm.deadline)?NET.state.rtm:NET.state.lot;
+ var d=src?serverDeadlineMs(src.deadline):0;
+ return d?Math.max(0,(d-Date.now())/1000):null;
+}
 function renderTimer(){
+ var otl=onlineTimeLeft();if(otl!==null)G.timeLeft=otl;
  var pct=Math.max(0,Math.min(100,G.timeLeft/(G.online?12:15)*100));
  var f=$("timerFill");f.style.width=pct+"%";f.className=G.timeLeft<=4?"low":"";
  $("timerNum").textContent=G.paused?"Paused":Math.ceil(G.timeLeft)+"s"+(G.leader?"":" · no bids yet");
@@ -813,7 +829,7 @@ function resolveLot(fastForward){
 function showRTMPrompt(){
  var pend=G.pendingRTM;if(!pend)return;
  var former=teamByCode(pend.formerCode);
- var secs=G.online&&pend.deadline?Math.max(0,Math.ceil((pend.deadline-Date.now())/1000)):25;
+ var secs=G.online&&pend.deadline?Math.max(0,Math.ceil((serverDeadlineMs(pend.deadline)-Date.now())/1000)):25;
  $("rtmText").innerHTML="<b>"+esc(pend.player.name)+"</b> (your former player) has been sold to <b>"+esc(pend.winner.code)+"</b> for <b>"+fmt(pend.price)+"</b>. Use one of your "+former.rtm+" RTM card(s) to match the price and take him back?"+(G.online?" You have "+secs+" seconds.":"");
  $("rtmOverlay").classList.remove("hidden");
 }
@@ -1148,7 +1164,7 @@ var SB_KEY="sb_publishable_RciM53qtlKXyo5mrOv7eWA_FORf13AY";
 var NET={sb:null,code:null,name:null,myTeam:null,viewTeam:null,spectate:false,picking:false,isHost:false,
  mode:null,len:null,lenLabel:null,visibility:null,state:null,chan:null,joined:false,busy:false,
  heartbeatTimer:null,heartbeatBusy:false,listTimer:null,listBusy:false,xiShown:false,finishTracked:false,
- connErr:false,lastErrToast:0,poolQueue:null,poolKey:null,lobbySig:null,
+ connErr:false,lastErrToast:0,poolQueue:null,poolKey:null,lobbySig:null,lobbyPick:null,
  chat:[],chatIds:{},chatOpen:window.innerWidth>760,chatUnread:0,chatReady:false};
 function myName(fallback){return ($("ownerName").value||"").trim()||fallback}
 function netStatus(text,cls){var el=$("netStatus");el.textContent=text;el.className="pill "+(cls||"")}
@@ -1301,7 +1317,8 @@ function resetSession(){
  clearInterval(NET.heartbeatTimer);
  NET.chan=null;NET.code=null;NET.myTeam=null;NET.viewTeam=null;NET.spectate=false;NET.picking=false;
  NET.isHost=false;NET.mode=null;NET.len=null;NET.lenLabel=null;NET.visibility=null;NET.state=null;
- NET.joined=false;NET.xiShown=false;NET.finishTracked=false;NET.connErr=false;NET.lobbySig=null;
+ NET.joined=false;NET.xiShown=false;NET.finishTracked=false;NET.connErr=false;NET.lobbySig=null;NET.lobbyPick=null;
+ var _sel=$("lobbyTeamSelect");if(_sel)_sel.innerHTML="";
  if(typeof clearChat==="function")clearChat();
 }
 async function createRoom(){
@@ -1330,6 +1347,8 @@ async function joinRoom(code,spectate,meta){
  NET.busy=true;
  try{
    resetSession();
+   /* Joining never reads sel.mode / sel.len / sel.team: the room's own
+      mode and length (public-list meta, then the rooms row / state) rule. */
    NET.name=myName(spectate?"Spectator":"Guest");
    NET.code=code;NET.spectate=!!spectate;NET.picking=!spectate;
    if(meta){NET.mode=meta.mode||null;NET.lenLabel=meta.length||null;NET.len=parseLength(meta.length);
@@ -1409,11 +1428,12 @@ async function heartbeatNow(){
 }
 async function claimSelected(){
  var team=$("lobbyTeamSelect").value;
- if(!team||!NET.code)return;
+ if(!team){toast("Choose a franchise first — or spectate instead.");return}
+ if(!NET.code)return;
  var res=await rpcCall("claim_franchise",{p_code:NET.code,p_franchise:team,p_name:NET.name});
  if(res.error){roomsUnavailable();return}
  if(res.data&&res.data.error){toast(friendlyError(res.data.error));heartbeatNow();return}
- NET.myTeam=team;NET.viewTeam=team;NET.spectate=false;NET.picking=false;
+ NET.myTeam=team;NET.viewTeam=team;NET.spectate=false;NET.picking=false;NET.lobbyPick=null;NET.lobbySig=null;
  toast("You are running "+team+".");
  if(res.data&&res.data.state)applyState(res.data.state);else heartbeatNow();
 }
@@ -1467,6 +1487,8 @@ function inferMode(state){
 function applyState(state){
  if(!state||!state.teams||!NET.code)return;
  NET.state=state;
+ if(state.mode==="mini"||state.mode==="mega")NET.mode=state.mode;
+ if(state.length){NET.lenLabel=String(state.length);NET.len=parseLength(state.length)||NET.len}
  if(!NET.mode)NET.mode=inferMode(state);
  if(!NET.len)NET.len=NET.mode==="mega"?999:70;
  NET.isHost=!!NET.name&&state.hostName===NET.name;
@@ -1503,12 +1525,12 @@ function applyState(state){
    currentSet="Right to Match";
    bid=(parseInt(rtm.price,10)||0)/100;leaderCode=rtm.winner||null;
    if(TEAMS.some(function(t){return t.code===rtm.franchise})&&TEAMS.some(function(t){return t.code===rtm.winner}))
-     pendingRTM={player:current,winner:null,price:bid,formerCode:rtm.franchise,deadline:parseInt(rtm.deadline,10)||0};
+     pendingRTM={player:current,winner:null,price:bid,formerCode:rtm.franchise,deadline:serverDeadlineMs(rtm.deadline)};
  }
  var prevXiSel=G&&G.online&&G.xiSel?G.xiSel:{};
  G={mode:NET.mode,len:NET.len,myCode:myCode,owner:NET.name||"Guest",teams:teams,queue:[],queueLen:queue.length,
    upcoming:queue.slice(Math.max(0,idx+1),idx+6),idx:Math.max(0,idx),current:current,currentSet:currentSet,
-   bid:bid,leader:null,timeLeft:0,paused:false,over:status==="finished",
+   bid:bid,leader:null,timeLeft:(function(){var d=serverDeadlineMs((rtm&&rtm.deadline)||(lot&&lot.deadline));return d?Math.max(0,(d-Date.now())/1000):0})(),paused:false,over:status==="finished",
    feed:(state.log||[]).slice().reverse().map(function(e){return esc(String(e&&e.text||""))}),
    sold:[],unsold:[],botTimer:null,tickTimer:null,pendingRTM:pendingRTM,xiSel:prevXiSel,
    humans:humans,online:true,isHost:NET.isHost,spectator:!NET.myTeam,roomCode:NET.code,
@@ -1592,19 +1614,23 @@ function renderLobby(){
  var sig=options.map(function(t){return t.code}).join(",")+"|"+(NET.myTeam||"");
  var select=$("lobbyTeamSelect");
  if(NET.lobbySig!==sig){
-   var prev=select.value;
    NET.lobbySig=sig;
-   select.innerHTML=options.map(function(t){
+   select.innerHTML='<option value="">Choose a franchise…</option>'+options.map(function(t){
      return '<option value="'+t.code+'">'+t.code+" — "+esc(t.name)+"</option>";
    }).join("");
-   if(options.some(function(t){return t.code===prev}))select.value=prev;
+   /* Nothing is pre-selected for a joiner (never the setup-screen franchise).
+      Only restore a pick the player made in this lobby, or show the
+      franchise they already hold. */
+   if(NET.lobbyPick&&options.some(function(t){return t.code===NET.lobbyPick}))select.value=NET.lobbyPick;
    else if(NET.myTeam&&options.some(function(t){return t.code===NET.myTeam}))select.value=NET.myTeam;
-   else if(options.some(function(t){return t.code===sel.team}))select.value=sel.team;
+   else select.value="";
  }
  var selected=select.value;
  var canClaim=!!selected&&selected!==NET.myTeam&&claimable(state,selected);
- $("claimBtn").classList.toggle("hidden",!canClaim);
- $("claimBtn").textContent=selected?"Take "+selected:"Take this franchise";
+ $("lobbyPickLabel").textContent=NET.myTeam?"Your franchise":(status==="live"?"Choose your franchise to join mid-game":"Choose your franchise to join");
+ $("claimBtn").classList.toggle("hidden",!!NET.myTeam&&!canClaim);
+ $("claimBtn").disabled=!canClaim;
+ $("claimBtn").textContent=selected&&selected!==NET.myTeam?"Take "+selected:"Take this franchise";
  $("spectateLobbyBtn").classList.toggle("hidden",NET.spectate&&!NET.myTeam&&!NET.picking);
  $("lobbyTeamRow").style.display=options.length?"":"none";
  var canStart=status==="lobby"&&(NET.isHost||!hostPresent(state));
@@ -1626,15 +1652,17 @@ function updateRoomBanner(){
  el.textContent=NET.connErr?"⚠ Connection hiccup — the room is safe on the server and will keep running."
    :"Room "+(NET.code||G.roomCode)+" · "+(G.spectator?"You are spectating live.":NET.isHost?"You are the host.":"You are in live.")+" Server-run: the auction continues even if the host leaves.";
 }
-/* countdown to the server deadline between state updates */
+/* Countdown between state updates: always lot.deadline / rtm.deadline
+   from the server state minus Date.now(), recomputed on every tick and
+   every render — no locally decrementing timer, so all screens agree. */
 setInterval(function(){
  if(!G||!G.online||!NET.state||G.phase!=="auction")return;
- var src=NET.state.lot||NET.state.rtm;
- if(!src||!src.deadline)return;
- G.timeLeft=Math.max(0,(src.deadline-Date.now())/1000);
+ var left=onlineTimeLeft();
+ if(left===null)return;
+ G.timeLeft=left;
  renderTimer();
  if(G.pendingRTM&&G.pendingRTM.formerCode===NET.myTeam&&!$("rtmOverlay").classList.contains("hidden")){
-   var secs=Math.ceil(G.timeLeft);
+   var secs=Math.max(0,Math.ceil((serverDeadlineMs(NET.state.rtm&&NET.state.rtm.deadline)-Date.now())/1000));
    if(NET._rtmSecs!==secs){NET._rtmSecs=secs;showRTMPrompt()}
  }
 },100);
@@ -1645,7 +1673,7 @@ $("roomCodeInput").addEventListener("keydown",function(e){if(e.key==="Enter")joi
 $("startOnlineBtn").onclick=startOnlineAuction;
 $("claimBtn").onclick=claimSelected;
 $("spectateLobbyBtn").onclick=spectateFromLobby;
-$("lobbyTeamSelect").onchange=renderLobby;
+$("lobbyTeamSelect").onchange=function(){NET.lobbyPick=$("lobbyTeamSelect").value||null;renderLobby()};
 $("leaveRoomBtn").onclick=function(){leaveRoom(false)};
 function copyText(txt,msg){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast(msg)},function(){toast(txt)});
