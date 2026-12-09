@@ -1584,10 +1584,11 @@ function downloadSquadCard(code){
  t.squad.forEach(function(p,i){
    var col=cols===1?0:Math.floor(i/perCol),rowI=i%perCol;
    var cx=col===0?56:620,cy=404+rowI*rowH,right=col===0?592:1144;
+   var tg=p.retained?(p.tradedIn?"Traded in":"Retained"):fmt(p.price);
    x.textAlign="left";
-   x.fillText(fitCanvasText(x,(i+1)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",right-cx-14),cx,cy);
+   x.fillText(fitCanvasText(x,(i+1)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",right-cx-12-x.measureText(tg).width),cx,cy);
    x.textAlign="right";x.fillStyle="#c7cedb";
-   x.fillText(p.retained?(p.tradedIn?"Traded in":"Retained"):fmt(p.price),right,cy);
+   x.fillText(tg,right,cy);
    x.fillStyle="#ffffff";
  });
  x.textAlign="left";
@@ -1634,9 +1635,10 @@ function downloadCard(){
  xi.forEach(function(p,i){
    var col=i<xiPerCol?0:1,rowI=i%xiPerCol;
    var cx=col===0?56:620,cy=xiRowsY+rowI*rowH,right=col===0?592:1144;
+   var tg=tag(p);
    x.textAlign="left";x.fillStyle="#ffffff";
-   x.fillText(fitCanvasText(x,(i+1)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",right-cx-14),cx,cy);
-   x.textAlign="right";x.fillStyle="#c7cedb";x.fillText(tag(p),right,cy);x.fillStyle="#ffffff";
+   x.fillText(fitCanvasText(x,(i+1)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",right-cx-12-x.measureText(tg).width),cx,cy);
+   x.textAlign="right";x.fillStyle="#c7cedb";x.fillText(tg,right,cy);x.fillStyle="#ffffff";
  });
  x.textAlign="left";
  if(imp){
@@ -1649,9 +1651,10 @@ function downloadCard(){
  rest.forEach(function(p,i){
    var col=remCols===1?0:Math.floor(i/remPerCol),rowI=i%remPerCol;
    var cx=col===0?56:620,cy=remY+rowI*rowH,right=col===0?592:1144;
+   var tg=tag(p);
    x.textAlign="left";x.fillStyle="#ffffff";
-   x.fillText(fitCanvasText(x,(12+i)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",right-cx-14),cx,cy);
-   x.textAlign="right";x.fillStyle="#c7cedb";x.fillText(tag(p),right,cy);x.fillStyle="#ffffff";
+   x.fillText(fitCanvasText(x,(12+i)+". "+p.name+" ("+p.role+(p.os?" · OS":"")+")",right-cx-12-x.measureText(tg).width),cx,cy);
+   x.textAlign="right";x.fillStyle="#c7cedb";x.fillText(tg,right,cy);x.fillStyle="#ffffff";
  });
  x.textAlign="left";
  var a=document.createElement("a");
